@@ -142,7 +142,7 @@ Hold MENU for half a second: a row of small buttons opens under it. Each remembe
 
 - **Sorry about the bugs.** This is an unofficial beta, made without a Mac: expect bugs, and keep a copy of your saves.
 - **Multiplayer:** Dark Forces has no multiplayer, so neither does this app.
-- **Tested so far:** played on the owner's iPhone with the Remaster's files. Not tried on an iPad, with only the original game's files, with a game controller or keyboard, or on an iPhone without ProMotion at 120. The pictures on the project page come from the same game code on a computer.
+- **Tested on an iPhone with the Remaster's files.** Not tested by us: iPad, the original game's files on their own, game controllers and keyboards, iPhones without ProMotion. The pictures on the project page come from the same game code on a computer.
 - **No buttons yet for the headlamp, IR goggles, gas mask, ice cleats or the PDA** (the mission objectives). A Bluetooth keyboard or game controller may reach them through The Force Engine's own controls, but that is untested.
 - The Remaster's remastered video cutscenes don't play; the original cutscenes do.
 - HD needs the Remaster's files and a device whose graphics can do it; otherwise the app keeps the original look.
