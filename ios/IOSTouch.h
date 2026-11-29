@@ -43,7 +43,10 @@
        or works the sniper scope: only ZOOM does. Dragging on any of these
        also looks, except BOMB, which goes off as the finger lifts on it (so
        a look swipe can't waste a bomb). Top left: NEXT and PREV weapon,
-       below the score. Top right: QUICK SAVE, QUICK LOAD and MENU.
+       below the score (and Dark Forces' MAP; under them a row of small
+       item buttons, each lit while its item is on and shown only once the
+       player has it: PDA, LAMP, IR, MASK, CLEATS; a tap works the game's
+       own key for it). Top right: QUICK SAVE, QUICK LOAD and MENU.
      - NEXT WPN and PREV WPN: a quick tap is the next / previous weapon, as
        the finger lifts (with the sniper scope on, the game zooms instead, as
        on PC). Slid 10 pt off either, the weapon wheel opens at once: keep
@@ -192,6 +195,10 @@ typedef struct IOSTouchHud {
   /* Dark Forces: the Remaster's HD graphics (the GPU renderer, true color, HD textures and sprites) */
   int bHD;                    /* on */
   int bHDAvailable;           /* can be (the Remaster's files, a GPU that can) */
+  /* Dark Forces: the items' buttons (IOSTOUCH_ITEM_*): which show (the
+     player has the item; the PDA and the headlamp always) and which are on */
+  unsigned int ulItems;
+  unsigned int ulItemsOn;
 } IOSTouchHud;
 
 /* What the player asked for, carried out by the main loop (IOSTouch_Update's result) */
@@ -209,6 +216,20 @@ enum {
   IOSTOUCH_REQ_AUTOPLAY  = 1 << 10, /* Dark Forces: start AUTOPLAY, as IOSTouch_GetAutoplayOptions says */
   IOSTOUCH_REQ_AUTOPLAYSTOP = 1 << 11, /* Dark Forces: AUTOPLAY held (a long press): back to the game */
   IOSTOUCH_REQ_AUTOPLAYNEXT = 1 << 12, /* Dark Forces: AUTOPLAY double tapped: a new fight */
+  IOSTOUCH_REQ_PDA       = 1 << 13, /* Dark Forces: the PDA (mission objectives and map) */
+  IOSTOUCH_REQ_HEADLAMP  = 1 << 14, /* Dark Forces: the headlamp on or off */
+  IOSTOUCH_REQ_GOGGLES   = 1 << 15, /* Dark Forces: the IR goggles on or off */
+  IOSTOUCH_REQ_MASK      = 1 << 16, /* Dark Forces: the gas mask on or off */
+  IOSTOUCH_REQ_CLEATS    = 1 << 17, /* Dark Forces: the ice cleats on or off */
+};
+
+/* Dark Forces: the items (IOSTouchHud.ulItems, .ulItemsOn) */
+enum {
+  IOSTOUCH_ITEM_PDA      = 1 << 0,
+  IOSTOUCH_ITEM_HEADLAMP = 1 << 1,
+  IOSTOUCH_ITEM_GOGGLES  = 1 << 2,
+  IOSTOUCH_ITEM_MASK     = 1 << 3,
+  IOSTOUCH_ITEM_CLEATS   = 1 << 4,
 };
 
 /* Buttons as the game reads them once per tick (IOSTouchInput.ulButtons) */

@@ -415,6 +415,17 @@ namespace TFE_DarkForces
 		hud.uWorld = s_world;
 		hud.bHD = hdOn() ? 1 : 0;
 		hud.bHDAvailable = hdAvailable() ? 1 : 0;
+		// the items' buttons: the PDA and the headlamp always, the goggles, the
+		// gas mask and the ice cleats once found; lit as the game has them on
+		// (so they stay right when the game turns one off itself)
+		if (playerThere())
+		{
+			const PlayerInfo& p = s_playerInfo;
+			hud.ulItems = IOSTOUCH_ITEM_PDA | IOSTOUCH_ITEM_HEADLAMP | (p.itemGoggles ? IOSTOUCH_ITEM_GOGGLES : 0u)
+				| (p.itemMask ? IOSTOUCH_ITEM_MASK : 0u) | (p.itemCleats ? IOSTOUCH_ITEM_CLEATS : 0u);
+			hud.ulItemsOn = (s_headlampActive ? IOSTOUCH_ITEM_HEADLAMP : 0u) | (s_nightVisionActive ? IOSTOUCH_ITEM_GOGGLES : 0u)
+				| (s_wearingGasmask ? IOSTOUCH_ITEM_MASK : 0u) | (s_wearingCleats ? IOSTOUCH_ITEM_CLEATS : 0u);
+		}
 
 		SDL_Window* window = SDL_GetKeyboardFocus();
 		if (!window) { window = SDL_GetMouseFocus(); }
@@ -486,6 +497,12 @@ namespace TFE_DarkForces
 		else if (requests & IOSTOUCH_REQ_QUICKLOAD) { inputMapping_setStatePress(IAS_QUICK_LOAD); }
 		if (requests & IOSTOUCH_REQ_RESUME) { inputMapping_setStatePress(IADF_PAUSE); }
 		if (requests & IOSTOUCH_REQ_MAP) { inputMapping_setStatePress(IADF_AUTOMAP); }
+		// the items, through the game's own keys for them
+		if (requests & IOSTOUCH_REQ_PDA) { inputMapping_setStatePress(IADF_PDA_TOGGLE); }
+		if (requests & IOSTOUCH_REQ_HEADLAMP) { inputMapping_setStatePress(IADF_HEAD_LAMP_TOGGLE); }
+		if (requests & IOSTOUCH_REQ_GOGGLES) { inputMapping_setStatePress(IADF_NIGHT_VISION_TOG); }
+		if (requests & IOSTOUCH_REQ_MASK) { inputMapping_setStatePress(IADF_GAS_MASK_TOGGLE); }
+		if (requests & IOSTOUCH_REQ_CLEATS) { inputMapping_setStatePress(IADF_CLEATS_TOGGLE); }
 		if (requests & IOSTOUCH_REQ_CHEATSOUND) { IOSCheatGame_PlaySound(); }
 		if (requests & IOSTOUCH_REQ_HD) { toggleHd(); }
 		if (requests & IOSTOUCH_REQ_LEVEL)

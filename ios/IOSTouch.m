@@ -258,7 +258,10 @@ typedef struct {
 // thumb that lands on one while aiming keeps aiming -- except BOMB, which
 // goes off as the finger lifts on it (bombs are few: a look swipe that
 // starts on it mustn't use one up). Top left, below the
-// score: next and previous weapon (a tap; slid or held, the weapon wheel). Top right: quick save and quick load
+// score: next and previous weapon (a tap; slid or held, the weapon wheel), and
+// MAP; under them Dark Forces' items, smaller (PDA, LAMP, IR, MASK, CLEATS: a
+// tap, the game's key for it; each once the player has the item, lit while
+// it's on). Top right: quick save and quick load
 // (each a short hold) and the menu. CAMERA in the top row, as near its middle
 // as it is clear of the HUD. Holding MENU opens a tray just
 // under it: the look speed (LOOK), tilt aiming's sensitivity and mode (SENS, GYRO), FPS, which
@@ -273,6 +276,7 @@ typedef struct {
 enum {
   BTN_FIRE, BTN_ZOOM, BTN_CROUCH, BTN_USE, BTN_JUMP, BTN_BOMB,
   BTN_NEXTWPN, BTN_PREVWPN, BTN_MAP,
+  BTN_PDA, BTN_LAMP, BTN_IR, BTN_MASK, BTN_CLEATS, // (Dark Forces' items, a row under them)
   BTN_QUICKSAVE, BTN_QUICKLOAD, BTN_MENU,
   BTN_CAMERA,
   BTN_CHEAT,
@@ -292,6 +296,11 @@ static IOSTouchButton _aButtons[] = {
   [BTN_NEXTWPN]   = { "NEXT\nWPN",   KIND_WHEEL,    IOSTOUCH_NEXTWEAPON,    22.0, 0, SHOW_PLAY },
   [BTN_PREVWPN]   = { "PREV\nWPN",   KIND_WHEEL,    IOSTOUCH_PREVWEAPON,    22.0, 0, SHOW_PLAY },
   [BTN_MAP]       = { "MAP",         KIND_TAP,      IOSTOUCH_REQ_MAP,       22.0, 0, SHOW_PLAY },
+  [BTN_PDA]       = { "PDA",         KIND_TAP,      IOSTOUCH_REQ_PDA,       18.0, 0, SHOW_PLAY },
+  [BTN_LAMP]      = { "LAMP",        KIND_TAP,      IOSTOUCH_REQ_HEADLAMP,  18.0, 0, SHOW_PLAY },
+  [BTN_IR]        = { "IR",          KIND_TAP,      IOSTOUCH_REQ_GOGGLES,   18.0, 0, SHOW_PLAY },
+  [BTN_MASK]      = { "MASK",        KIND_TAP,      IOSTOUCH_REQ_MASK,      18.0, 0, SHOW_PLAY },
+  [BTN_CLEATS]    = { "CLEATS",      KIND_TAP,      IOSTOUCH_REQ_CLEATS,    18.0, 0, SHOW_PLAY },
   [BTN_QUICKSAVE] = { "QUICK\nSAVE", KIND_HOLDSAVE, IOSTOUCH_REQ_QUICKSAVE, 22.0, 0, SHOW_PLAY },
   [BTN_QUICKLOAD] = { "QUICK\nLOAD", KIND_HOLDLOAD, IOSTOUCH_REQ_QUICKLOAD, 22.0, 0, SHOW_PLAY },
   [BTN_MENU]      = { "MENU",        KIND_MENU,     IOSTOUCH_REQ_MENU,      22.0, 0, SHOW_ALL },
@@ -709,6 +718,18 @@ static void IOSTouch_LayoutButtons(double W, double H, double inLeft, double inT
   _aButtons[BTN_PREVWPN].x = left + 84;
   _aButtons[BTN_MAP].x = left + 144;
   _aButtons[BTN_NEXTWPN].y = _aButtons[BTN_PREVWPN].y = _aButtons[BTN_MAP].y = topLeftY;
+  // Dark Forces' items in a short row under them, smaller, each in a place
+  // of its own (a button shows once the player has its item): PDA, LAMP,
+  // IR, MASK, CLEATS
+  {
+    const int aItem[5] = { BTN_PDA, BTN_LAMP, BTN_IR, BTN_MASK, BTN_CLEATS };
+    const double r = _aButtons[BTN_PDA].radius;
+    const double y = topLeftY + _aButtons[BTN_NEXTWPN].radius + 10.0 + r;
+    for (int i = 0; i < 5; i++) {
+      _aButtons[aItem[i]].x = left + 2.0 + r + i * (2.0 * r + 8.0);
+      _aButtons[aItem[i]].y = y;
+    }
+  }
   // Top right: QUICK SAVE, QUICK LOAD, MENU in the corner -- spaced well
   // apart, so a press meant for one of the two quick holds can't land on the
   // other
@@ -793,7 +814,8 @@ static void IOSTouch_LayoutButtons(double W, double H, double inLeft, double inT
     const IOSTouchRect rFps = { 1, _fFpsX - IOSTOUCH_FPS_W * 0.5, _fFpsY - IOSTOUCH_FPS_H * 0.5,
                                 _fFpsX + IOSTOUCH_FPS_W * 0.5, _fFpsY + IOSTOUCH_FPS_H * 0.5 };
     const IOSTouchRect *const apr[4] = { prScore, prHiScore, prMessages, &rFps };
-    const int aAvoid[6] = { BTN_NEXTWPN, BTN_PREVWPN, BTN_MAP, BTN_QUICKSAVE, BTN_QUICKLOAD, BTN_MENU };
+    const int aAvoid[11] = { BTN_NEXTWPN, BTN_PREVWPN, BTN_MAP, BTN_QUICKSAVE, BTN_QUICKLOAD, BTN_MENU,
+                             BTN_PDA, BTN_LAMP, BTN_IR, BTN_MASK, BTN_CLEATS };
     IOSTouchButton *c = &_aButtons[BTN_CAMERA];
     const double r = c->radius, mid = (left + right) * 0.5;
     int bFound = 0;
@@ -803,7 +825,7 @@ static void IOSTouch_LayoutButtons(double W, double H, double inLeft, double inT
         for (int side = 0; side < 2 && !bFound; side++) {
           const double x = side ? mid - d : mid + d;
           if (x - r < left || x + r > right) continue;
-          if (IOSTouch_BoxIsClear(x, y, r, r, apr, 4, aAvoid, 6)) {
+          if (IOSTouch_BoxIsClear(x, y, r, r, apr, 4, aAvoid, 11)) {
             c->x = x;
             c->y = y;
             bFound = 1;
@@ -818,7 +840,7 @@ static void IOSTouch_LayoutButtons(double W, double H, double inLeft, double inT
     const double bw = IOSTOUCH_BURST_LABEL_W * 0.5, bh = IOSTOUCH_BURST_LABEL_H * 0.5;
     _fBurstX = c->x + r + 6 + bw;
     _fBurstY = c->y;
-    if (_fBurstX + bw > right || !IOSTouch_BoxIsClear(_fBurstX, _fBurstY, bw, bh, apr, 4, aAvoid, 6)) {
+    if (_fBurstX + bw > right || !IOSTouch_BoxIsClear(_fBurstX, _fBurstY, bw, bh, apr, 4, aAvoid, 11)) {
       _fBurstX = c->x;
       _fBurstY = c->y + r + 6 + bh;
     }
@@ -834,7 +856,8 @@ static void IOSTouch_LayoutButtons(double W, double H, double inLeft, double inT
     const IOSTouchRect rBurst = { 1, _fBurstX - IOSTOUCH_BURST_LABEL_W * 0.5, _fBurstY - IOSTOUCH_BURST_LABEL_H * 0.5,
                                   _fBurstX + IOSTOUCH_BURST_LABEL_W * 0.5, _fBurstY + IOSTOUCH_BURST_LABEL_H * 0.5 };
     const IOSTouchRect *const apr[5] = { prScore, prHiScore, prMessages, &rFps, &rBurst };
-    const int aAvoid[7] = { BTN_NEXTWPN, BTN_PREVWPN, BTN_MAP, BTN_QUICKSAVE, BTN_QUICKLOAD, BTN_MENU, BTN_CAMERA };
+    const int aAvoid[12] = { BTN_NEXTWPN, BTN_PREVWPN, BTN_MAP, BTN_QUICKSAVE, BTN_QUICKLOAD, BTN_MENU, BTN_CAMERA,
+                             BTN_PDA, BTN_LAMP, BTN_IR, BTN_MASK, BTN_CLEATS };
     const IOSTouchButton *c = &_aButtons[BTN_CAMERA];
     IOSTouchButton *h = &_aButtons[BTN_CHEAT];
     const double r = h->radius, y = c->y;
@@ -843,7 +866,7 @@ static void IOSTouch_LayoutButtons(double W, double H, double inLeft, double inT
       for (int side = 0; side < 2 && !bFound; side++) {
         const double x = side ? c->x - d : c->x + d;
         if (x - r < left || x + r > right) continue;
-        if (IOSTouch_BoxIsClear(x, y, r, r, apr, 5, aAvoid, 7)) {
+        if (IOSTouch_BoxIsClear(x, y, r, r, apr, 5, aAvoid, 12)) {
           h->x = x;
           h->y = y;
           bFound = 1;
@@ -1165,6 +1188,20 @@ static void IOSTouch_SetOpacity(float k)
   _fCtrlOpacity = fminf(fmaxf(k, IOSTOUCH_OPACITY_MIN), 1.0f);
 }
 
+// Dark Forces' item buttons: the item a button is for (IOSTOUCH_ITEM_*; 0:
+// not one of them)
+static unsigned int IOSTouch_ItemOf(int button)
+{
+  switch (button) {
+    case BTN_PDA:    return IOSTOUCH_ITEM_PDA;
+    case BTN_LAMP:   return IOSTOUCH_ITEM_HEADLAMP;
+    case BTN_IR:     return IOSTOUCH_ITEM_GOGGLES;
+    case BTN_MASK:   return IOSTOUCH_ITEM_MASK;
+    case BTN_CLEATS: return IOSTOUCH_ITEM_CLEATS;
+    default:         return 0;
+  }
+}
+
 // Whether a button shows now. A selfie and the cinematic burst hide them
 // all; Action Freeze all but CAMERA.
 static int IOSTouch_IsShown(int button)
@@ -1178,6 +1215,9 @@ static int IOSTouch_IsShown(int button)
   if (button == BTN_BOMB) return _hud.bValid && _hud.ctBombs > 0;
   if (button == BTN_CAMERA) return _bShowCamera;
   if (button == BTN_CHEAT) return _bShowCheat;
+  // (the items' buttons: once the player has the item; never in AUTOPLAY's
+  // show, even with CONTROLS ON)
+  if (IOSTouch_ItemOf(button)) return _iMode != IOSTOUCH_AUTOPLAY && _hud.bValid && (_hud.ulItems & IOSTouch_ItemOf(button));
   if (button == BTN_QUICKSAVE || button == BTN_QUICKLOAD) return !_hud.bNoSaves;
   if (button == BTN_TRAYLEVEL) return _bTrayOpen && IOSTouch_LevelPickShows();
   if (button >= BTN_TRAYLOOK && button <= BTN_TRAYKEYS) return _bTrayOpen;
@@ -4273,6 +4313,7 @@ typedef struct {
   int iFpsLabel;          // ...the number it says (-1: none yet)
   int bFpsSaved;          // whether the app's settings say it shows
   int ctBombsShown;       // what BOMB's label says (-1: not yet set)
+  unsigned int ulItemsShown, ulItemsOnShown; // (Dark Forces) the items' buttons as last shown, and lit
   int iGyroModeSaved;     // tilt aiming's mode and sensitivity as the app's settings have them
   int iGyroSensSaved;
   int iGyroLabels;        // what GYRO's and SENS's labels say (-1: not yet set)
@@ -5182,7 +5223,8 @@ static void IOSTouch_CheatEmblemPaths(CGFloat cx, CGFloat cy, CGFloat r, UIBezie
                     || (i == BTN_TRAYCAM && _bShowCamera) || (i == BTN_CAMROW_PHOTO && _bCamKindsOpen)
                     || (_aButtons[i].kind == KIND_CAMKIND && (_iCameraKinds & (int)_aButtons[i].ulAction))
                     || (i == BTN_CAMROW_FREEZE && _bFreezeOn) || (i == BTN_CAMERA && _pBurstTouch != NULL)
-                    || (i == BTN_TRAYCHEAT && _bShowCheat) || (i == BTN_TRAYOPACITY && _bOpacityOpen);
+                    || (i == BTN_TRAYCHEAT && _bShowCheat) || (i == BTN_TRAYOPACITY && _bOpacityOpen)
+                    || (_hud.ulItemsOn & IOSTouch_ItemOf(i)); // (an item on: lit)
     const int bTray = IOSTouch_IsTrayButton(i); // only there while the tray is open
     CGFloat alpha = (bHeld || bOn || bTray) ? 1.0 : IOSTOUCH_IDLE_ALPHA;
     if (i == BTN_TRAYGYRO && !bGyro) alpha *= 0.45;                                       // no gyro here
@@ -5687,6 +5729,14 @@ static CGImageRef IOSTouch_MakeIconImage(const unsigned char *pub, int w, int h)
     opacitySlider.value = _fCtrlOpacity;
     [self refreshButtonLooks];
     [self refreshStick];
+  }
+
+  // (Dark Forces) an item got, or turned on or off (by its button, a key,
+  // or the game itself: the goggles' battery run down)
+  if (_hud.ulItems != ulItemsShown || _hud.ulItemsOn != ulItemsOnShown) {
+    ulItemsShown = _hud.ulItems;
+    ulItemsOnShown = _hud.ulItemsOn;
+    [self refreshButtonLooks];
   }
 
   // BOMB says how many there are (IOSTouch_BombLabel)

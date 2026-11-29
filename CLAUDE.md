@@ -16,7 +16,11 @@ They own both the original Dark Forces and Nightdive's Dark Forces Remaster
   starts at the Agent menu (no intro), the agent name box brings up the
   keyboard. While a mission is played, the controls are the Serious Sam
   port's overlay, copied: `ios/IOSTouch.m` / `.h` (C core + UIKit view), with
-  Dark Forces' buttons (ALT in ZOOM's place, MAP top left) and weapon wheel;
+  Dark Forces' buttons (ALT in ZOOM's place, MAP top left; under the top-left
+  row a row of small item buttons, PDA, LAMP, IR, MASK, CLEATS, each shown once
+  the player has the item (the PDA and headlamp always), a tap pressing the
+  game's own key for it, lit while the game has it on; hidden in AUTOPLAY) and
+  weapon wheel;
   `TFE_DarkForces/iosGame.cpp` is the game side (mode, weapons, holding the
   game still, actions after the input mapping, look and tilt aiming into the
   mouse motion, HUD offsets from the overlay's HUD frame, the sithewok cheat
