@@ -26,6 +26,7 @@ The first numbered release. Everything here is new:
 - **Both editions:** the *Dark Forces Remaster*'s files (Nightdive Studios, 2024) or the original game's. The app finds the folder by itself.
 - **The Remaster's HD graphics:** sharper walls, enemies, weapons and HUD in true colour, on by default where the files and the device allow. **HD** in MENU's tray switches back to the original look and again.
 - **Touch controls made for Dark Forces:** a move stick under your left thumb, drag to look, FIRE with ALT (secondary fire) beside it and CROUCH, USE and JUMP round it, and MAP for the automap.
+- **Buttons for your items:** the PDA, the headlamp, IR goggles, gas mask and ice cleats, each shown once you have it.
 - **A weapon wheel** on NEXT WPN and PREV WPN, with each weapon's own picture from your game and its ammo: fists, Bryar pistol, rifle, thermal detonators, repeater, Jeron fusion cutter, mortar, mines, concussion rifle and assault cannon.
 - **Quick save and quick load** on a short hold of QUICK SAVE and QUICK LOAD.
 - **60 or 120 frames a second** (120 on ProMotion iPhones and iPads).
@@ -48,6 +49,7 @@ Where everything is (on a phone, turn it sideways to see the whole picture):
 ```
  NEXT  PREV  MAP          CAMERA  CHEAT         QUICK  QUICK  MENU
  WPN   WPN                                      SAVE   LOAD
+ PDA LAMP IR MASK CLEATS   (the items' row)
   [LOOK][SENS][GYRO][OPACITY][FPS][HD][AUTOPLAY][camera][CHEAT][LEVEL][keyboard]
                      (MENU's tray, while it's open)
 
@@ -72,6 +74,7 @@ Exact positions shift a little to fit your screen and the camera cutout. A touch
 - **FIRE:** the weapon's main fire, as long as you hold it. **ALT:** the weapon's secondary fire, for the weapons that have one.
 - **USE:** opens doors, presses switches and lifts. **JUMP** and **CROUCH:** as long as you hold them.
 - **MAP:** Dark Forces' automap, on and off.
+- **The items' row**, under NEXT WPN, PREV WPN and MAP: **PDA** opens the game's PDA (objectives and map); **LAMP** switches the headlamp on or off (it uses battery, and the game refuses it when the battery is empty); **IR** (night-vision goggles), **MASK** (gas mask) and **CLEATS** (ice cleats) switch their item on or off, and each appears once you've picked that item up. PDA and LAMP are always there. A button is lit while its item is on, and goes dark when the game switches the item off itself (for example when the battery runs out).
 - **NEXT WPN** and **PREV WPN:** a tap changes weapon; see the wheel below.
 - **MENU:** a tap opens the game's menu (save, load, options, quit). Hold it for the tray (below).
 
@@ -143,7 +146,6 @@ Hold MENU for half a second: a row of small buttons opens under it. Each remembe
 - **Sorry about the bugs.** This is an unofficial beta, made without a Mac: expect bugs, and keep a copy of your saves.
 - **Multiplayer:** Dark Forces has no multiplayer, so neither does this app.
 - **Tested on an iPhone with the Remaster's files.** Not tested by us: iPad, the original game's files on their own, game controllers and keyboards, iPhones without ProMotion. The pictures on the project page come from the same game code on a computer.
-- **No buttons yet for the headlamp, IR goggles, gas mask, ice cleats or the PDA** (the mission objectives). A Bluetooth keyboard or game controller may reach them through The Force Engine's own controls, but that is untested.
 - The Remaster's remastered video cutscenes don't play; the original cutscenes do.
 - HD needs the Remaster's files and a device whose graphics can do it; otherwise the app keeps the original look.
 - The Force Engine's own level editor and system MIDI are left out of the app.

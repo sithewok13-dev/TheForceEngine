@@ -27,6 +27,7 @@ AltStore here means AltStore Classic; AltStore PAL can't install it. Until the f
 - **The whole game, from the Agent menu to the Arc Hammer,** with its music and sound. The Agent menu, the briefings and the game's menus work with a tap.
 - **The Remaster's HD graphics:** its sharper walls, enemies, weapons and HUD in true colour, switched on and off with **HD** in the tray. With the original game's files you get the classic look.
 - **Touch controls made for Dark Forces:** a stick under your left thumb, drag to look, FIRE with ALT (secondary fire), JUMP, CROUCH and USE round it, and MAP for the automap.
+- **Buttons for your items:** the PDA, the headlamp, IR goggles, gas mask and ice cleats, each shown once you have it.
 - **Weapon wheel.** Slide from NEXT WPN or PREV WPN and pick Kyle's Bryar pistol, rifle, repeater, mortar and the rest by their own pictures, with their ammo.
 - **Quick save and quick load** on a short hold.
 - **60 or 120 frames a second,** tilt aiming if you want it, and see-through buttons.

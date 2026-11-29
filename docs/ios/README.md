@@ -65,7 +65,8 @@ The app's own files (settings, saves, screenshots and a log) are in the
   original's, the classic look. Sound and music play, also with the phone on
   silent.
 - The game's menus work by touch: tap to choose, drag to scroll.
-- Not yet: buttons for the headlamp, IR goggles, gas mask, ice cleats and the
-  PDA, and the remastered HD video cutscenes. Dark Forces has no multiplayer.
+- Items: a row of small buttons under NEXT WPN, PREV WPN and MAP: PDA, LAMP
+  (headlamp), and IR, MASK and CLEATS once you've picked those up.
+- Not yet: the remastered HD video cutscenes. Dark Forces has no multiplayer.
 - See the
   [known limitations](https://github.com/sithewok13-dev/TheForceEngine/blob/ios/docs/ios/RELEASE_NOTES.md#known-limitations).
