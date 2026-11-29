@@ -1,3 +1,69 @@
+# Star Wars: Dark Forces for iPhone and iPad (The Force Engine)
+
+Play **Star Wars: Dark Forces** on iPhone and iPad, with touch controls made for it. It's an unofficial port of [The Force Engine](https://theforceengine.github.io/), the open-source rebuild of LucasArts' Jedi Engine, and it plays the **Dark Forces Remaster** (with its HD graphics) or the **original 1995 game**.
+
+<img src="https://raw.githubusercontent.com/sithewok13-dev/TheForceEngine/ios/docs/ios/screenshots/talay-stormtroopers.jpg" width="100%" alt="Dark Forces, Talay: stormtroopers in the white corridors of Tak Base, the repeater gun in Kyle's hands">
+
+**You need your own copy of Dark Forces. Game files are not included.** Either works: the *[Dark Forces Remaster](https://store.steampowered.com/app/2292260/)* (Steam, also on [GOG](https://www.gog.com/en/game/star_wars_dark_forces_remaster)) or the original *[Dark Forces](https://store.steampowered.com/app/32400/)* (Steam, GOG or CD). Then copy its folder to your iPhone or iPad.
+
+## Install
+
+You need an iPhone or iPad with iOS 18 or newer. The app isn't on the App Store, so you install it yourself ("sideloading"). Pick one way:
+
+- **SideStore or AltStore (easiest).** On your iPhone, open **[the install page](https://sithewok13-dev.github.io/dark-forces/)** and tap *Add to SideStore* or *Add to AltStore*, then install **Dark Forces** from there. Updates come the same way.
+- **Feather, Sideloadly or another signing tool.** Download `DarkForces-iOS-unsigned.ipa` from the [releases page](https://github.com/sithewok13-dev/TheForceEngine/releases) and sign it with your tool.
+- **The source by hand.** In SideStore, AltStore or Feather, go to *Sources*, tap **+**, and paste this address:
+
+  ```
+  https://raw.githubusercontent.com/sithewok13-dev/TheForceEngine/ios/packaging/ios/altstore-source.json
+  ```
+
+Then open the app once (it says *Game files needed*: that's expected), and copy your game folder into *Files > On My iPhone > Dark Forces*. The game starts by itself once it finds `DARK.GOB`. [Which folder to copy](https://github.com/sithewok13-dev/TheForceEngine/blob/ios/docs/ios/RELEASE_NOTES.md#install)
+
+AltStore here means AltStore Classic; AltStore PAL can't install it. Until the first numbered release is out, the releases page and the source offer the newest test build, which may not have been tried yet.
+
+## Cool features
+
+- **The whole game, from the Agent menu to the Arc Hammer,** with its music and sound. The Agent menu, the briefings and the game's menus work with a tap.
+- **The Remaster's HD graphics:** its sharper walls, enemies, weapons and HUD in true colour, switched on and off with **HD** in the tray. With the original game's files you get the classic look.
+- **Touch controls made for Dark Forces:** a stick under your left thumb, drag to look, FIRE with ALT (secondary fire), JUMP, CROUCH and USE round it, and MAP for the automap.
+- **Weapon wheel.** Slide from NEXT WPN or PREV WPN and pick Kyle's Bryar pistol, rifle, repeater, mortar and the rest by their own pictures, with their ammo.
+- **Quick save and quick load** on a short hold.
+- **60 or 120 frames a second,** tilt aiming if you want it, and see-through buttons.
+- **CAMERA:** photos, bursts, group selfies with the enemies around you posing, Action Freeze (stop the action and fly the camera round it, Kyle included) and a cinematic burst, straight to your Photos.
+- **The cheat** (`sithewok`): god mode, every weapon and item, ammo kept full, fly and walk through walls, with one of Kyle's own lines. **LEVEL** jumps to any mission.
+- **AUTOPLAY:** a self-playing show for screen recordings. Kyle takes on a group of enemies in a level by himself, played like a person would. A double tap starts a new fight; a hold brings back your game.
+
+## More
+
+- **[Release notes and full guide](https://github.com/sithewok13-dev/TheForceEngine/blob/ios/docs/ios/RELEASE_NOTES.md):** installing, copying your game files, every control.
+- **Sorry about the bugs.** It's an unofficial beta: expect bugs, and keep a copy of your saves. Dark Forces has no multiplayer, so there's none here. Found a bug? [Report it here](https://github.com/sithewok13-dev/TheForceEngine/issues), not to upstream The Force Engine.
+
+<p>
+<img src="https://raw.githubusercontent.com/sithewok13-dev/TheForceEngine/ios/docs/ios/screenshots/dark-trooper.jpg" width="49%" alt="Arc Hammer: a Phase 1 Dark Trooper, red eyes lit, raises its blade in a towering grey corridor">
+<img src="https://raw.githubusercontent.com/sithewok13-dev/TheForceEngine/ios/docs/ios/screenshots/executor-firefight.jpg" width="49%" alt="The Executor: stormtroopers open fire in a lit corridor as Kyle's rifle answers">
+<img src="https://raw.githubusercontent.com/sithewok13-dev/TheForceEngine/ios/docs/ios/screenshots/jabba-mortar.jpg" width="49%" alt="Jabba's ship: a Gamorrean guard with his axe as mortar shells burst in the wooden hall">
+<img src="https://raw.githubusercontent.com/sithewok13-dev/TheForceEngine/ios/docs/ios/screenshots/dark-trooper-phase2.jpg" width="49%" alt="Arc Hammer: a Phase 2 Dark Trooper with its assault cannon">
+<img src="https://raw.githubusercontent.com/sithewok13-dev/TheForceEngine/ios/docs/ios/screenshots/talay-officers.jpg" width="49%" alt="Talay: Imperial commandos and an officer by a window on the purple sky, the rifle in hand">
+<img src="https://raw.githubusercontent.com/sithewok13-dev/TheForceEngine/ios/docs/ios/screenshots/executor-stormtroopers.jpg" width="49%" alt="The Executor: three stormtroopers in a doorway, rifles raised">
+</p>
+
+*All the pictures come from the same game code running on a computer, with the Remaster's files and HD on, so they show the game and its HUD but not the touch buttons. For the pictures, Kyle was placed near the enemies with a test tool.*
+
+## Thanks
+
+This port stands on the work of many people, and we're grateful to all of them:
+
+- **[The Force Engine](https://github.com/luciusDXL/TheForceEngine)** by **Lucius (luciusDXL)**, who reverse-engineered the Jedi Engine and rebuilt Dark Forces so faithfully that a phone can play it. With **Jerethk** and **Karjala**, and every contributor and tester in TFE's [credits](https://github.com/sithewok13-dev/TheForceEngine/blob/ios/TheForceEngine/Documentation/markdown/Credits.md): Manuel Lauss, Matthew Gilmore, RC2225, Kevin Foley, Craig Yates (the TFE logo), Pawel "Dzierzan" Dzierzanowski (the Adjustable HUD), Secbase Unlimited, Eliotttate, acpushbutton, Azamat H. Hackimov and many more.
+- **LucasArts**, who made Dark Forces in 1995, and **Nightdive Studios**, whose Dark Forces Remaster this plays with its HD graphics.
+- [SDL](https://www.libsdl.org/), Google's [ANGLE](https://chromium.googlesource.com/angle/angle) (OpenGL ES on Metal), [Dear ImGui](https://github.com/ocornut/imgui), [GLAD](https://gen.glad.sh/), [TinySoundFont](https://github.com/schellingb/TinySoundFont), [Nuked-OPL3](https://github.com/nukeykt/Nuked-OPL3) and [AngelScript](https://www.angelcode.com/angelscript/).
+
+Not affiliated with or endorsed by Lucasfilm, Disney, LucasArts, Nightdive Studios or The Force Engine project. Star Wars and Dark Forces are trademarks of their owners.
+
+---
+
+*The rest of this page is upstream The Force Engine's README, by Lucius (luciusDXL) and the TFE contributors, from [luciusDXL/TheForceEngine](https://github.com/luciusDXL/TheForceEngine). Its links point to upstream; for the iOS port, see above.*
+
 # The Force Engine (TFE)
 * [Website](https://theforceengine.github.io/)
 * [Release Downloads](https://theforceengine.github.io/downloads.html)

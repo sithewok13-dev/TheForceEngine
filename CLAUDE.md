@@ -110,8 +110,17 @@ They own both the original Dark Forces and Nightdive's Dark Forces Remaster
   (`ANGLE_REV`, same revision as the DOOM 3 and Jedi Knight ports), deps cached,
   artifacts `DarkForces-iOS-unsigned.ipa` and `build-log`, and the .ipa on the
   `ios-latest` prerelease; fails if game data is in the app. Upstream's
-  `ubuntu-gcc.yml` only runs on `master`.
-- **Docs:** `docs/ios/README.md` (install and where the game files go).
+  `ubuntu-gcc.yml` only runs on `master`. Numbered releases: a manual run on
+  `ios` with `release=ios-vX.Y` (as Sam's: the notes need the exact line
+  `### What's in <tag>`, the tag is made at the built commit, only
+  `RELEASE_IPAS`), then the AltStore/SideStore source
+  (`packaging/ios/altstore-source.json`, `update_altstore_source.py`) gets
+  the release, committed to `ios` ([skip ci]; `docs/**` and `packaging/**`
+  are in paths-ignore).
+- **Docs:** `docs/ios/README.md` (install and where the game files go),
+  `docs/ios/RELEASE_NOTES.md` (the release text and full guide, HOUSE_STYLE
+  4.3), `docs/ios/screenshots/` (from a desktop build with the Remaster's
+  files, HD on; used by README.md's top section and the source).
 
 ## Testing without a Mac
 

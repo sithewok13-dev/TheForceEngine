@@ -1,10 +1,9 @@
 # Dark Forces for iPhone and iPad
 
 Star Wars: Dark Forces on [The Force Engine](https://theforceengine.github.io),
-for iPhone and iPad (iOS 18 or newer). Unofficial, and a work in progress: this
-first version plays the game with its menus by touch, but has no touch controls
-for playing yet (a game controller or a Bluetooth keyboard should work, but is
-untested).
+for iPhone and iPad (iOS 18 or newer), with touch controls. Unofficial, and a
+work in progress. Every control is explained in the
+[release notes and guide](https://github.com/sithewok13-dev/TheForceEngine/blob/ios/docs/ios/RELEASE_NOTES.md).
 
 **You bring the game.** No game files come with the app. You need your own copy
 of Dark Forces: the **Dark Forces Remaster** (Steam or GOG) or the **original**
@@ -58,8 +57,15 @@ The app's own files (settings, saves, screenshots and a log) are in the
 
 ## What works and what doesn't yet
 
-- Plays in TFE's software renderer, widescreen at the screen's own resolution,
-  with sound and music, also with the phone on silent.
-- TFE's menus work by touch: tap to choose, drag to scroll.
-- Not yet: touch controls for playing (next step), the remastered HD video
-  cutscenes, TFE's GPU renderer.
+- Plays with touch controls: a move stick, drag to look, FIRE, ALT, JUMP,
+  CROUCH, USE, MAP, a weapon wheel, quick save and quick load, and MENU's tray
+  (look speed, tilt aiming, see-through buttons, 60 or 120 fps, HD, AUTOPLAY,
+  CAMERA, the cheat).
+- With the Remaster's files, its HD graphics (MENU's tray: HD); with the
+  original's, the classic look. Sound and music play, also with the phone on
+  silent.
+- The game's menus work by touch: tap to choose, drag to scroll.
+- Not yet: buttons for the headlamp, IR goggles, gas mask, ice cleats and the
+  PDA, and the remastered HD video cutscenes. Dark Forces has no multiplayer.
+- See the
+  [known limitations](https://github.com/sithewok13-dev/TheForceEngine/blob/ios/docs/ios/RELEASE_NOTES.md#known-limitations).
