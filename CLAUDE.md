@@ -16,11 +16,17 @@ They own both the original Dark Forces and Nightdive's Dark Forces Remaster
   starts at the Agent menu (no intro), the agent name box brings up the
   keyboard. While a mission is played, the controls are the Serious Sam
   port's overlay, copied: `ios/IOSTouch.m` / `.h` (C core + UIKit view), with
-  Dark Forces' buttons (ALT in ZOOM's place, MAP top left; under the top-left
-  row a row of small item buttons, PDA, LAMP, IR, MASK, CLEATS, each shown once
-  the player has the item (the PDA and headlamp always), a tap pressing the
-  game's own key for it, lit while the game has it on; hidden in AUTOPLAY) and
-  weapon wheel;
+  Dark Forces' buttons (ALT in ZOOM's place; no PREV WPN; along the top-left
+  row NEXT WPN, MAP, then smaller item buttons PDA, LAMP, IR, MASK, CLEATS,
+  each shown once the player has the item (the PDA and headlamp always),
+  packed with no gaps, a tap pressing the game's own key for it, lit while
+  the game has it on; hidden in AUTOPLAY. They are pictures: MASK and CLEATS
+  the game's own pickups (`IMASK.FME`, `ICLEATS.FME`, read from the player's
+  data at run time like the wheel's icons: `IOSTouch_WantedItemIcons`), PDA,
+  LAMP and IR drawn in Core Graphics; on, LAMP shows a warm beam and glow, IR
+  green lenses, MASK and CLEATS brighter with a glow and a lit rim. Those that
+  would leave CAMERA and CHEAT no room in the row go to a short row under it,
+  from the left: MASK and CLEATS on an SE, from IR on with Display Zoom) and weapon wheel;
   `TFE_DarkForces/iosGame.cpp` is the game side (mode, weapons, holding the
   game still, actions after the input mapping, look and tilt aiming into the
   mouse motion, HUD offsets from the overlay's HUD frame, the sithewok cheat
@@ -140,7 +146,11 @@ They own both the original Dark Forces and Nightdive's Dark Forces Remaster
   - Move stick where the left thumb lands; drag elsewhere to look.
   - QUICK SAVE / QUICK LOAD: a 0.3 s hold with a ring. Sliding off cancels;
     QUICK SAVE wins a tie.
-  - MENU: tap = game menu; hold 0.45 s = tray with SENS, GYRO, OPACITY, FPS,
+  - Stick: past its dead zone (0.15 of the radius) a creep, faster up to a
+    full walk at 0.6, running from 0.85 (the run key). ALWAYS RUN (tray): any
+    push runs.
+  - MENU: tap = game menu; hold 0.45 s = tray with SENS, GYRO, RUN (ALWAYS
+    RUN: two chevrons, lit when on, OFF by default, remembered), OPACITY, FPS,
     keyboard. OPACITY: tap = a slider under the tray (20-100%, 5% steps) for
     every control but the tray; held 0.45 s = back to 100%. Remembered.
     Under the open tray, centred, the build stamp in small dim text, not a

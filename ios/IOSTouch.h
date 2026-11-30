@@ -252,6 +252,8 @@ typedef struct IOSTouchInput {
   int iSelectWeapon;      /* 0 none, else a weapon number for the game's select field (the wheel's pick):
                              reported for two ticks, then 0 for at least one, never in a tick with
                              NEXT/PREV or the tick after one */
+  int bRun;               /* hold the run key: the stick pushed past IOSTOUCH_STICK_RUN of its radius
+                             (past the dead zone at all with MENU's tray's RUN, ALWAYS RUN, on) */
 } IOSTouchInput;
 
 /* The weapon wheel: what the player has, as the game tells it every frame
@@ -307,6 +309,14 @@ void IOSTouch_SetWeapons(const IOSTouchWeapons *pw);
    shows its name instead). Kept for the process. */
 unsigned int IOSTouch_WantedIcons(double tNow);
 void IOSTouch_SetWeaponIcon(int iWeapon, const unsigned char *pubRGBA, int iWidth, int iHeight);
+/* Main thread, Dark Forces: the items (IOSTOUCH_ITEM_*) whose button picture,
+   the game's own pickup, the overlay still lacks and hasn't asked for within
+   the last second (it stamps them asked), only while a game is being played:
+   the gas mask and the ice cleats (the others are drawn). IOSTouch_SetItemIcon
+   hands one over as IOSTouch_SetWeaponIcon does (0 x 0: the button keeps its
+   name). Kept for the process. */
+unsigned int IOSTouch_WantedItemIcons(double tNow);
+void IOSTouch_SetItemIcon(unsigned int ulItem, const unsigned char *pubRGBA, int iWidth, int iHeight);
 /* Main thread: whether the weapon wheel (or the cheat's list of levels) is
    open in a game being played: the game holds still (the local pause), draws no "Paused" and no HUD weapon row */
 int IOSTouch_HoldsGame(void);

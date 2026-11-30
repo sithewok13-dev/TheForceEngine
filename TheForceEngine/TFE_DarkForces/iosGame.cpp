@@ -192,13 +192,47 @@ namespace TFE_DarkForces
 		return true;
 	}
 
+	// The stick's value (the overlay's walking speed, -1..1: a part of a full
+	// walk) as the game's controller axis. Dark Forces' player speeds up by
+	// the axis times 256 units/s a second forward (192 sideways), loses 2.5%
+	// of its speed a tick (145 ticks/s: about 3.67 of it a second) and is held
+	// to 32 units/s, so a steady walk is linear in the axis only up to about
+	// 0.46 forward (0.61 sideways), the most it takes: the axis is the walk's
+	// part of that, so the stick's whole walking range is used and strafing
+	// goes as walking does; a full walk straight ahead or aside the whole axis
+	// (it gets there quickest). Then it is put past the game's controller dead
+	// zone, which the game takes off and stretches the rest to full.
+	static f32 stickAxis(f32 v, f32 fullWalkAxis)
+	{
+		if (v == 0.0f) { return 0.0f; }
+		const f32 part = min(fabsf(v), 1.0f);
+		const f32 want = (part >= 0.999f) ? 1.0f : part * fullWalkAxis;
+		const InputConfig* cfg = inputMapping_get();
+		const f32 dz = cfg ? clamp(cfg->ctrlDeadzone[0], 0.0f, 0.9f) : 0.1f;
+		const f32 sens = (cfg && cfg->ctrlSensitivity[0] > 0.01f) ? cfg->ctrlSensitivity[0] : 1.0f;
+		const f32 a = min(want / sens, 1.0f);
+		const f32 out = (dz > FLT_EPSILON) ? dz + (1.0f - dz) * a : a;
+		return (v < 0.0f) ? -out : out;
+	}
+	static const f32 c_fullWalkForward = 32.0f * 3.67f / 256.0f;	// (0.46)
+	static const f32 c_fullWalkStrafe  = 32.0f * 3.67f / 192.0f;	// (0.61)
+
+	// The item buttons' pictures that are the game's own pickups (the
+	// overlay draws the rest): the gas mask and the ice cleats
+	static const char* itemIconName(unsigned int item)
+	{
+		if (item == IOSTOUCH_ITEM_MASK)   { return "IMASK.FME"; }
+		if (item == IOSTOUCH_ITEM_CLEATS) { return "ICLEATS.FME"; }
+		return nullptr;
+	}
+
 	// (RGBA, not premultiplied, top row first; 0 x 0 if there is none)
-	static void makeWeaponIcon(s32 weapon, u8* rgba, s32* outW, s32* outH)
+	static void makeIcon(const char* name, u8* rgba, s32* outW, s32* outH)
 	{
 		*outW = *outH = 0;
 		const u32* pal = vfb_getPalette();
 		static IconSource src;
-		if (weapon < 1 || weapon > WPN_COUNT || !pal || !loadIconSource(c_weaponIcon[weapon - 1], &src)) { return; }
+		if (!name || !pal || !loadIconSource(name, &src)) { return; }
 		// what's drawn
 		s32 x0 = src.w, y0 = src.h, x1 = -1, y1 = -1;
 		for (s32 x = 0; x < src.w; x++)
@@ -403,8 +437,19 @@ namespace TFE_DarkForces
 			if (!(wanted & (1u << i))) { continue; }
 			static u8 icon[64 * 64 * 4];
 			s32 w, h;
-			makeWeaponIcon(i, icon, &w, &h);
+			makeIcon((i >= 1 && i <= WPN_COUNT) ? c_weaponIcon[i - 1] : nullptr, icon, &w, &h);
 			IOSTouch_SetWeaponIcon(i, (w && h) ? icon : nullptr, w, h);
+		}
+		// ...and the item buttons' (where there's none, the button keeps its name)
+		const unsigned int wantedItems = playerThere() ? IOSTouch_WantedItemIcons(SDL_GetTicks() / 1000.0) : 0;
+		for (s32 k = 0; k < 5; k++)
+		{
+			const unsigned int item = 1u << k;
+			if (!(wantedItems & item)) { continue; }
+			static u8 icon[64 * 64 * 4];
+			s32 w, h;
+			makeIcon(itemIconName(item), icon, &w, &h);
+			IOSTouch_SetItemIcon(item, (w && h) ? icon : nullptr, w, h);
 		}
 
 		IOSTouchHud hud;
@@ -517,11 +562,11 @@ namespace TFE_DarkForces
 		// has already run this frame: these go on top of it)
 		IOSTouchInput in;
 		IOSTouch_ReadInput(&in);
-		setAxis(AXIS_LEFT_X, in.fMoveX);
-		setAxis(AXIS_LEFT_Y, in.fMoveY);
-		if (sqrtf(in.fMoveX * in.fMoveX + in.fMoveY * in.fMoveY) >= 0.99f)
+		setAxis(AXIS_LEFT_X, stickAxis(in.fMoveX, c_fullWalkStrafe));
+		setAxis(AXIS_LEFT_Y, stickAxis(in.fMoveY, c_fullWalkForward));
+		if (in.bRun)
 		{
-			inputMapping_setStateDown(IADF_RUN);	// (pushed all the way: running, as Dark Forces is played)
+			inputMapping_setStateDown(IADF_RUN);	// (the stick near its edge, or ALWAYS RUN: running)
 		}
 		for (const ButtonAction& b : c_buttonActions)
 		{
