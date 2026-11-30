@@ -199,6 +199,8 @@ typedef struct IOSTouchHud {
      player has the item; the PDA and the headlamp always) and which are on */
   unsigned int ulItems;
   unsigned int ulItemsOn;
+  float fBattery;             /* the shared battery left, 0..1 (the headlamp, IR goggles and gas mask
+                                 use it; their buttons show it while on); below 0: not known */
 } IOSTouchHud;
 
 /* What the player asked for, carried out by the main loop (IOSTouch_Update's result) */
@@ -309,14 +311,6 @@ void IOSTouch_SetWeapons(const IOSTouchWeapons *pw);
    shows its name instead). Kept for the process. */
 unsigned int IOSTouch_WantedIcons(double tNow);
 void IOSTouch_SetWeaponIcon(int iWeapon, const unsigned char *pubRGBA, int iWidth, int iHeight);
-/* Main thread, Dark Forces: the items (IOSTOUCH_ITEM_*) whose button picture,
-   the game's own pickup, the overlay still lacks and hasn't asked for within
-   the last second (it stamps them asked), only while a game is being played:
-   the gas mask and the ice cleats (the others are drawn). IOSTouch_SetItemIcon
-   hands one over as IOSTouch_SetWeaponIcon does (0 x 0: the button keeps its
-   name). Kept for the process. */
-unsigned int IOSTouch_WantedItemIcons(double tNow);
-void IOSTouch_SetItemIcon(unsigned int ulItem, const unsigned char *pubRGBA, int iWidth, int iHeight);
 /* Main thread: whether the weapon wheel (or the cheat's list of levels) is
    open in a game being played: the game holds still (the local pause), draws no "Paused" and no HUD weapon row */
 int IOSTouch_HoldsGame(void);
