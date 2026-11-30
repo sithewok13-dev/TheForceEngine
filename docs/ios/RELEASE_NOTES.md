@@ -26,8 +26,8 @@ The first numbered release. Everything here is new:
 - **Both editions:** the *Dark Forces Remaster*'s files (Nightdive Studios, 2024) or the original game's. The app finds the folder by itself.
 - **The Remaster's HD graphics:** sharper walls, enemies, weapons and HUD in true colour, on by default where the files and the device allow. **HD** in MENU's tray switches back to the original look and again.
 - **Touch controls made for Dark Forces:** a move stick under your left thumb, drag to look, FIRE with ALT (secondary fire) beside it and CROUCH, USE and JUMP round it, and MAP for the automap.
-- **Buttons for your items:** the PDA, the headlamp, IR goggles, gas mask and ice cleats, each shown once you have it.
-- **A weapon wheel** on NEXT WPN and PREV WPN, with each weapon's own picture from your game and its ammo: fists, Bryar pistol, rifle, thermal detonators, repeater, Jeron fusion cutter, mortar, mines, concussion rifle and assault cannon.
+- **Buttons for your items,** as pictures in the top row: the PDA, the headlamp, IR goggles, gas mask and ice cleats, each shown once you have it.
+- **A weapon wheel** on NEXT WPN that picks any weapon, with each weapon's own picture from your game and its ammo: fists, Bryar pistol, rifle, thermal detonators, repeater, Jeron fusion cutter, mortar, mines, concussion rifle and assault cannon.
 - **Quick save and quick load** on a short hold of QUICK SAVE and QUICK LOAD.
 - **60 or 120 frames a second** (120 on ProMotion iPhones and iPads).
 - **Tilt aiming** (off unless you switch it on), the look speed, and see-through buttons (OPACITY).
@@ -47,10 +47,9 @@ The touch controls appear while you're playing a mission, and hide in the menus,
 Where everything is (on a phone, turn it sideways to see the whole picture):
 
 ```
- NEXT  PREV  MAP          CAMERA  CHEAT         QUICK  QUICK  MENU
- WPN   WPN                                      SAVE   LOAD
- PDA LAMP IR MASK CLEATS   (the items' row)
-  [LOOK][SENS][GYRO][OPACITY][FPS][HD][AUTOPLAY][camera][CHEAT][LEVEL][keyboard]
+ NEXT  MAP  PDA LAMP IR MASK CLEATS  CAMERA  CHEAT  QUICK  QUICK  MENU
+ WPN                                                 SAVE   LOAD
+  [LOOK][SENS][GYRO][RUN][OPACITY][FPS][HD][AUTOPLAY][camera][CHEAT][LEVEL][keyboard]
                      (MENU's tray, while it's open)
 
                                                           JUMP
@@ -65,7 +64,7 @@ Exact positions shift a little to fit your screen and the camera cutout. A touch
 
 #### Moving and looking
 
-- **Move:** put your left thumb down anywhere on the left side: the stick appears under it. Push to walk and strafe; it reaches full speed early, with a short push.
+- **Move:** put your left thumb down anywhere on the left side: the stick appears under it. Push to walk and strafe; push right out to the ring's edge to run. With **RUN** on in MENU's tray (Always Run, off to start with), any push runs.
 - **Look:** drag anywhere else with your right thumb to turn and look up and down. Dragging on FIRE, ALT, USE, JUMP or CROUCH also looks, so you can aim while you hold them.
 - **LOOK** in MENU's tray sets how fast the drag turns (0.5x to 3x; a tap steps it, a hold puts it back to 1x).
 
@@ -74,13 +73,13 @@ Exact positions shift a little to fit your screen and the camera cutout. A touch
 - **FIRE:** the weapon's main fire, as long as you hold it. **ALT:** the weapon's secondary fire, for the weapons that have one.
 - **USE:** opens doors, presses switches and lifts. **JUMP** and **CROUCH:** as long as you hold them.
 - **MAP:** Dark Forces' automap, on and off.
-- **The items' row**, under NEXT WPN, PREV WPN and MAP: **PDA** opens the game's PDA (objectives and map); **LAMP** switches the headlamp on or off (it uses battery, and the game refuses it when the battery is empty); **IR** (night-vision goggles), **MASK** (gas mask) and **CLEATS** (ice cleats) switch their item on or off, and each appears once you've picked that item up. PDA and LAMP are always there. A button is lit while its item is on, and goes dark when the game switches the item off itself (for example when the battery runs out).
-- **NEXT WPN** and **PREV WPN:** a tap changes weapon; see the wheel below.
+- **The items** sit in the top row after MAP, as pictures: **PDA** opens the game's PDA (objectives and map); **LAMP** switches the headlamp on or off (it needs battery), with a beam drawn while it's on; **IR** switches the night-vision goggles, whose lenses glow green while on; **MASK** (gas mask) and **CLEATS** (ice cleats) use the game's own pictures and glow while on. PDA and LAMP are always there; IR, MASK and CLEATS appear once you've picked them up, with no gaps. On a small iPhone (SE size) the last two or three items move to a short row underneath.
+- **NEXT WPN:** a tap changes to the next weapon; see the wheel below.
 - **MENU:** a tap opens the game's menu (save, load, options, quit). Hold it for the tray (below).
 
-#### The weapon wheel (NEXT WPN and PREV WPN)
+#### The weapon wheel (NEXT WPN)
 
-- Slide a finger from NEXT WPN or PREV WPN (10 points is enough) and the wheel opens at once; or hold the button for a moment and it opens to tap.
+- Slide a finger from NEXT WPN (10 points is enough) and the wheel opens at once; or hold the button for a moment and it opens to tap.
 - One slice per weapon, with its own picture from your game and its ammo. A weapon out of ammo is greyed; one you haven't found yet is dark.
 - Lift on a slice to take that weapon; lift in the gap at the bottom to cancel. A small tick of the phone marks each slice.
 - The game holds still while the wheel is open.
@@ -97,6 +96,7 @@ Hold MENU for half a second: a row of small buttons opens under it. Each remembe
 
 - **LOOK:** how fast a drag turns (see above).
 - **SENS** and **GYRO:** tilt aiming (below).
+- **RUN:** Always Run. Off, the stick walks and runs only near its edge; on, any push runs.
 - **OPACITY:** a slider under the tray for how solid the buttons look (20% to 100%); hold it for 100% again.
 - **FPS:** a tap shows or hides a frame rate readout. Hold it to switch between 60 and 120 frames a second.
 - **HD:** the Remaster's HD graphics on or off (only with the Remaster's files).
