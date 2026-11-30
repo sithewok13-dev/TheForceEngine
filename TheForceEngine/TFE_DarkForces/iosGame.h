@@ -42,6 +42,11 @@ namespace TFE_DarkForces
 	void iosGame_frameBegin();
 	void iosGame_afterScene();
 	void iosGame_afterHud();
+	// (the HUD, hud.cpp) where the game's message line goes, in the game's
+	// pixels: its left and top, and the right it mustn't pass (under the
+	// touch controls' top-left row; IOSTouch_GetMessagePlace); false: where
+	// the game puts it
+	bool iosGame_messagePlace(s32* x, s32* y, s32* right);
 	// (the render backend) the game's frame is on the screen, before the UI
 	void iosGame_screenDrawn();
 

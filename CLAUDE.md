@@ -32,6 +32,11 @@ They own both the original Dark Forces and Nightdive's Dark Forces Remaster
   50%, yellow 20-50%, red below. Those that
   would leave CAMERA and CHEAT no room in the row go to a short row under it,
   from the left: MASK and CLEATS on an SE, from IR on with Display Zoom) and weapon wheel;
+  the game's message line ("ICE CLEATS ON") is moved under the top-left
+  row (or the items' short row), its left at NEXT WPN's, and scaled down
+  only if it would pass the right safe edge (`IOSTouch_GetMessagePlace` ->
+  `iosGame_messagePlace` -> `displayHudMessageIOS` in `hud.cpp`, both the
+  software and GPU HUDs); the rest of the HUD stays where it was;
   `TFE_DarkForces/iosGame.cpp` is the game side (mode, weapons, holding the
   game still, actions after the input mapping, look and tilt aiming into the
   mouse motion, HUD offsets from the overlay's HUD frame, the sithewok cheat

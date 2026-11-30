@@ -21,6 +21,10 @@
 #include <TFE_RenderShared/texturePacker.h>
 #include <cstring>
 
+#ifdef TFE_IOS
+#include "iosGame.h"
+#endif
+
 #define TFE_CONVERT_CAPS 0
 #if TFE_CONVERT_CAPS
 #include <TFE_Asset/imageAsset.h>
@@ -181,6 +185,9 @@ namespace TFE_DarkForces
 	void copyIntoPalette(u8* dst, u8* src, s32 count, s32 mode);
 	void getCameraXZ(fixed16_16* x, fixed16_16* z);
 	void displayHudMessage(Font* font, DrawRect* rect, s32 x, s32 y, u8* msg, u8* framebuffer);
+#ifdef TFE_IOS
+	void displayHudMessageIOS(Font* font, DrawRect* rect, s32 x, s32 y, s32 right, u8* msg, u8* framebuffer);
+#endif
 	void hud_drawString(OffScreenBuffer* elem, Font* font, s32 x0, s32 y0, const char* str);
 #if TFE_CONVERT_CAPS
 	void hud_convertCapsToBM();
@@ -533,6 +540,16 @@ namespace TFE_DarkForces
 	{
 		if (s_missionMode == MISSION_MODE_MAIN && s_hudMessage[0])
 		{
+		#ifdef TFE_IOS
+			// iOS: under the touch controls' top-left row, where the game's
+			// corner would put it under the buttons and past the screen's edge
+			s32 msgX, msgY, msgRight;
+			if (iosGame_messagePlace(&msgX, &msgY, &msgRight))
+			{
+				displayHudMessageIOS(s_hudFont, (DrawRect*)vfb_getScreenRect(VFB_RECT_UI), msgX, msgY, msgRight, s_hudMessage, framebuffer);
+			}
+			else
+		#endif
 			displayHudMessage(s_hudFont, (DrawRect*)vfb_getScreenRect(VFB_RECT_UI), 4, 10, s_hudMessage, framebuffer);
 			if (s_curTick > s_hudMsgExpireTick)
 			{
@@ -1335,6 +1352,70 @@ namespace TFE_DarkForces
 			}
 		}
 	}
+
+#ifdef TFE_IOS
+	// iOS: the message line at x, y (the game's pixels, its top left), the
+	// size displayHudMessage draws it (the original 200-line screen: the
+	// font's own pixels; higher: scaled as the HUD's font is), only scaled
+	// down, evenly, if its longest line would pass the right edge given
+	void displayHudMessageIOS(Font* font, DrawRect* rect, s32 x, s32 y, s32 right, u8* msg, u8* framebuffer)
+	{
+		if (!font || !rect || !framebuffer) { return; }
+		u32 dispWidth, dispHeight;
+		vfb_getResolution(&dispWidth, &dispHeight);
+		fixed16_16 xScale = ONE_16, yScale = ONE_16;
+		if (dispHeight != 200)
+		{
+			const s32 fntScale = s_hudScaleFactors[HudScale_HudFnt];
+			xScale = vfb_getXScale() / fntScale;
+			yScale = vfb_getYScale() / fntScale;
+		}
+		// the longest line's width at that size
+		fixed16_16 widest = 0, lineWidth = 0;
+		for (const u8* p = msg; *p; p++)
+		{
+			const u8 c = *p;
+			if (c == '\n') { lineWidth = 0; continue; }
+			if (c == ' ') { lineWidth += mul16(intToFixed16(font->width), xScale); }
+			else if (c >= font->minChar && c <= font->maxChar)
+			{
+				lineWidth += mul16(intToFixed16(font->horzSpacing + font->glyphs[c - font->minChar].width), xScale);
+			}
+			widest = max(widest, lineWidth);
+		}
+		const fixed16_16 room = intToFixed16(max(right - x, 1));
+		bool scaled = dispHeight != 200;
+		if (widest > room)
+		{
+			const fixed16_16 k = div16(room, widest);
+			xScale = mul16(xScale, k);
+			yScale = mul16(yScale, k);
+			scaled = true;
+		}
+		fixed16_16 xf = intToFixed16(x), yf = intToFixed16(y);
+		const fixed16_16 x0 = xf;
+		for (const u8* p = msg; *p; p++)
+		{
+			const u8 c = *p;
+			if (c == '\n')
+			{
+				xf = x0;
+				yf += mul16(intToFixed16(font->height + font->vertSpacing), yScale);
+			}
+			else if (c == ' ')
+			{
+				xf += mul16(intToFixed16(font->width), xScale);
+			}
+			else if (c >= font->minChar && c <= font->maxChar)
+			{
+				TextureData* glyph = &font->glyphs[c - font->minChar];
+				if (scaled) { blitTextureToScreenScaledText(glyph, rect, floor16(xf), floor16(yf), xScale, yScale, framebuffer); }
+				else { blitTextureToScreen(glyph, rect, floor16(xf), floor16(yf), framebuffer); }
+				xf += mul16(intToFixed16(font->horzSpacing + glyph->width), xScale);
+			}
+		}
+	}
+#endif
 
 	void hud_drawString(OffScreenBuffer* elem, Font* font, s32 x0, s32 y0, const char* str)
 	{

@@ -291,6 +291,19 @@ namespace TFE_DarkForces
 		TFE_Settings::writeToDisk();
 	}
 
+	// The game's message line's place (iosGame_messagePlace), in its pixels
+	static bool s_msgValid = false;
+	static s32 s_msgX = 0, s_msgY = 0, s_msgRight = 0;
+
+	bool iosGame_messagePlace(s32* x, s32* y, s32* right)
+	{
+		if (!s_msgValid) { return false; }
+		*x = s_msgX;
+		*y = s_msgY;
+		*right = s_msgRight;
+		return true;
+	}
+
 	void iosGame_hdByDefault()
 	{
 		// once per install: HD on where it can be (later, MENU's tray's HD
@@ -480,6 +493,13 @@ namespace TFE_DarkForces
 			hudSettings->pixelOffset[1] = (s32)lroundf(frame[0] * (f32)w);
 			hudSettings->pixelOffset[0] = (s32)lroundf((1.0f - frame[2]) * (f32)w);
 			hudSettings->pixelOffset[2] = -(s32)lroundf((1.0f - frame[3]) * (f32)h);
+			// ...and the message line's place, under the top-left buttons
+			float place[3];
+			IOSTouch_GetMessagePlace(place);
+			s_msgValid = place[2] > place[0] && w > 0 && h > 0;
+			s_msgX = (s32)lroundf(place[0] * (f32)w);
+			s_msgY = (s32)lroundf(place[1] * (f32)h);
+			s_msgRight = (s32)lroundf(place[2] * (f32)w);
 		}
 
 		setHold(mode == IOSTOUCH_GAMEPLAY && IOSTouch_HoldsGame());

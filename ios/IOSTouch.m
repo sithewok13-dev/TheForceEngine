@@ -477,6 +477,9 @@ static IOSTouchRect _rCamRowBack, _rCamOptBack, _rOpacityBack;
 static double _fBurstX = 0.0, _fBurstY = 0.0;
 static double _fCloseX = 0.0, _fCloseY = 0.0;
 static double _fCamMessageX = 0.0, _fCamMessageY = 0.0;
+// (Dark Forces) where the game's own message line goes, fractions of the
+// screen: its left, its top, and the right it mustn't pass (IOSTouch_GetMessagePlace)
+static float _afMessagePlace[3] = { 0.0f, 0.0f, 0.0f };
 static double _fFpsX = 0.0, _fFpsY = 0.0;
 
 static double IOSTouch_DistToRect(double px, double py, const IOSTouchRect *r)
@@ -965,6 +968,22 @@ static void IOSTouch_LayoutButtons(double W, double H, double inLeft, double inT
   if (prMessages->bValid) _fCamMessageY = fmax(_fCamMessageY, prMessages->y1);
   _fCamMessageY += 16;
 
+  // (Dark Forces) The game's message line ("ICE CLEATS ON"): under the
+  // top-left row, its left at NEXT WPN's left, its top a little below the
+  // lowest button there (the items the player has too, with the room their
+  // glow and battery ring take, and their short row under it where they
+  // dropped to one); up to the right safe edge
+  {
+    double yLow = fmax(_aButtons[BTN_NEXTWPN].y + _aButtons[BTN_NEXTWPN].radius,
+                       _aButtons[BTN_MAP].y + _aButtons[BTN_MAP].radius);
+    for (int i = BTN_PDA; i <= BTN_CLEATS; i++) {
+      if (_ulLayoutItems & IOSTouch_ItemOf(i)) yLow = fmax(yLow, _aButtons[i].y + _aButtons[i].radius + 4.0);
+    }
+    _afMessagePlace[0] = (float)((_aButtons[BTN_NEXTWPN].x - _aButtons[BTN_NEXTWPN].radius) / W);
+    _afMessagePlace[1] = (float)((yLow + 6.0) / H);
+    _afMessagePlace[2] = (float)((right - 4.0) / W);
+  }
+
   // RESUME in the middle of the screen, below the game's "Paused" (centred
   // at 0.4 of the height of the HUD's frame)
   {
@@ -1029,6 +1048,11 @@ static void IOSTouch_SetHudFrame(double W, double H, double inLeft, double inTop
 void IOSTouch_GetHudFrame(float afFrame[4])
 {
   memcpy(afFrame, _afHudFrame, sizeof(_afHudFrame));
+}
+
+void IOSTouch_GetMessagePlace(float afPlace[3])
+{
+  memcpy(afPlace, _afMessagePlace, sizeof(_afMessagePlace));
 }
 
 // ---------------------------------------------------------------- touches

@@ -286,6 +286,11 @@ int IOSTouch_Update(void *pSDLWindow, int iMode, const IOSTouchHud *pHud, unsign
    IOSTouch.m), as x0, y0, x1, y1 fractions of the screen. The whole screen
    until IOSTouch_Update has seen SDL's view. */
 void IOSTouch_GetHudFrame(float afFrame[4]);
+/* Main thread, Dark Forces: where the game's own message line goes, as
+   fractions of the screen: its left (NEXT WPN's left edge), its top (just
+   under the top-left row of buttons, or the items' short row under it) and
+   the right it mustn't pass (the right safe edge). All 0 until laid out. */
+void IOSTouch_GetMessagePlace(float afPlace[3]);
 /* Main thread: hide now (a level is loading, or the app is going to the
    background), and stop tilt aiming's motion updates; the next update shows
    it again */
