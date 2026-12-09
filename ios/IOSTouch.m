@@ -912,27 +912,26 @@ static void IOSTouch_LayoutButtons(double W, double H, double inLeft, double inT
       }
     }
 
-    // CHEAT in the top row beside CAMERA: the nearest place right of it, or
-    // else left of it, clear of the HUD's boxes, the FPS readout, CAMERA's
-    // burst counter and the buttons either side; where the row has no room,
-    // under CAMERA
+    // CHEAT in the top row beside CAMERA: the nearest place right of it
+    // (the owner's choice: the row reads less crowded), else the nearest
+    // left of it, clear of the HUD's boxes, the FPS readout and the buttons
+    // either side; where the row has no room, under CAMERA. CAMERA's burst
+    // counter then moves under CAMERA if CHEAT is where it was.
     {
       const IOSTouchRect rFps = { 1, _fFpsX - IOSTOUCH_FPS_W * 0.5, _fFpsY - IOSTOUCH_FPS_H * 0.5,
                                   _fFpsX + IOSTOUCH_FPS_W * 0.5, _fFpsY + IOSTOUCH_FPS_H * 0.5 };
-      const IOSTouchRect rBurst = { 1, _fBurstX - IOSTOUCH_BURST_LABEL_W * 0.5, _fBurstY - IOSTOUCH_BURST_LABEL_H * 0.5,
-                                    _fBurstX + IOSTOUCH_BURST_LABEL_W * 0.5, _fBurstY + IOSTOUCH_BURST_LABEL_H * 0.5 };
-      const IOSTouchRect *const apr[5] = { prScore, prHiScore, prMessages, &rFps, &rBurst };
+      const IOSTouchRect *const apr[4] = { prScore, prHiScore, prMessages, &rFps };
       const int aAvoid[11] = { BTN_NEXTWPN, BTN_MAP, BTN_QUICKSAVE, BTN_QUICKLOAD, BTN_MENU, BTN_CAMERA,
                                BTN_PDA, BTN_LAMP, BTN_IR, BTN_MASK, BTN_CLEATS };
       const IOSTouchButton *c = &_aButtons[BTN_CAMERA];
       IOSTouchButton *h = &_aButtons[BTN_CHEAT];
       const double r = h->radius, y = c->y;
       int bFound = 0;
-      for (double d = 2 * r + 8; d <= right - left && !bFound; d += 2) {
-        for (int side = 0; side < 2 && !bFound; side++) {
+      for (int side = 0; side < 2 && !bFound; side++) {
+        for (double d = c->radius + r + 8; d <= right - left && !bFound; d += 2) {
           const double x = side ? c->x - d : c->x + d;
           if (x - r < left || x + r > right) continue;
-          if (IOSTouch_BoxIsClear(x, y, r, r, apr, 5, aAvoid, 11)) {
+          if (IOSTouch_BoxIsClear(x, y, r, r, apr, 4, aAvoid, 11)) {
             h->x = x;
             h->y = y;
             bFound = 1;
@@ -942,6 +941,18 @@ static void IOSTouch_LayoutButtons(double W, double H, double inLeft, double inT
       if (!bFound) {
         h->x = c->x;
         h->y = c->y + c->radius + 8 + r;
+      }
+      // (the burst counter off CHEAT: under CAMERA, as where the row has no
+      // room for it)
+      const double bw = IOSTOUCH_BURST_LABEL_W * 0.5, bh = IOSTOUCH_BURST_LABEL_H * 0.5;
+      if (fabs(_fBurstX - h->x) < bw + r + 4 && fabs(_fBurstY - h->y) < bh + r + 4) {
+        _fBurstX = c->x;
+        _fBurstY = c->y + c->radius + 6 + bh;
+      }
+      // (and where CHEAT itself went under CAMERA, the counter left of CAMERA)
+      if (h->y != c->y && fabs(_fBurstX - h->x) < bw + r + 4 && fabs(_fBurstY - h->y) < bh + r + 4) {
+        _fBurstX = c->x - c->radius - 6 - bw;
+        _fBurstY = c->y;
       }
     }
 
