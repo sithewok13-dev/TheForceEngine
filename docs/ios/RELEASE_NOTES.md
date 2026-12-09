@@ -26,7 +26,7 @@ The first numbered release. Everything here is new:
 - **Both editions:** the *Dark Forces Remaster*'s files (Nightdive Studios, 2024) or the original game's. The app finds the folder by itself.
 - **The Remaster's HD graphics:** sharper walls, enemies, weapons and HUD in true colour, on by default where the files and the device allow. **HD** in MENU's tray switches back to the original look and again.
 - **Touch controls made for Dark Forces:** a move stick under your left thumb, drag to look, FIRE with ALT (secondary fire) beside it and CROUCH, USE and JUMP round it, and MAP for the automap.
-- **Buttons for your items,** as pictures in the top row: the PDA, the headlamp, IR goggles, gas mask and ice cleats, each shown once you have it.
+- **Buttons for your items,** as pictures in the top row: the PDA, the headlamp, IR goggles, gas mask and ice cleats, each shown once you have it. The lamp, IR goggles and gas mask show the battery left in a ring while they're on.
 - **A weapon wheel** on NEXT WPN that picks any weapon, with each weapon's own picture from your game and its ammo: fists, Bryar pistol, rifle, thermal detonators, repeater, Jeron fusion cutter, mortar, mines, concussion rifle and assault cannon.
 - **Quick save and quick load** on a short hold of QUICK SAVE and QUICK LOAD.
 - **60 or 120 frames a second** (120 on ProMotion iPhones and iPads).
@@ -73,7 +73,7 @@ Exact positions shift a little to fit your screen and the camera cutout. A touch
 - **FIRE:** the weapon's main fire, as long as you hold it. **ALT:** the weapon's secondary fire, for the weapons that have one.
 - **USE:** opens doors, presses switches and lifts. **JUMP** and **CROUCH:** as long as you hold them.
 - **MAP:** Dark Forces' automap, on and off.
-- **The items** sit in the top row after MAP, as pictures: **PDA** opens the game's PDA (objectives and map); **LAMP** switches the headlamp on or off (it needs battery), with a beam drawn while it's on; **IR** switches the night-vision goggles, whose lenses glow green while on; **MASK** (gas mask) and **CLEATS** (ice cleats) use the game's own pictures and glow while on. PDA and LAMP are always there; IR, MASK and CLEATS appear once you've picked them up, with no gaps. On a small iPhone (SE size) the last two or three items move to a short row underneath.
+- **The items** sit in the top row after MAP, as pictures: **PDA** opens the game's PDA (objectives and map); **LAMP** switches the headlamp on or off (it needs battery), with a beam drawn while it's on; **IR** switches the night-vision goggles, whose lenses glow green while on; **MASK** (gas mask) shows cyan eyepieces and puffs of breath while on, and **CLEATS** (ice cleats) light-blue spikes. While LAMP, IR or the mask is on, a ring round it shows the battery left: green, then yellow, then red when it's nearly gone. The game's messages (such as "ICE CLEATS ON") show just under the top-left buttons, clear of the notch. PDA and LAMP are always there; IR, MASK and CLEATS appear once you've picked them up, with no gaps. On a small iPhone (SE size) the last two or three items move to a short row underneath.
 - **NEXT WPN:** a tap changes to the next weapon; see the wheel below.
 - **MENU:** a tap opens the game's menu (save, load, options, quit). Hold it for the tray (below).
 
