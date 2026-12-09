@@ -7,6 +7,18 @@
 # prerelease (never marked latest), whose text starts "Build <run> · <date>",
 # the same build stamp the app shows under MENU's tray.
 #
+# Numbered releases: a manual run of branch ios with "release" set to a tag
+# such as ios-v0.1 (gh workflow run ios.yml --ref ios -f release=ios-v0.1)
+# publishes a release for that tag instead, created at the commit being
+# built, with docs/ios/RELEASE_NOTES.md from that commit as its text and only
+# the files in RELEASE_IPAS attached, marked as the latest release (a '-' in
+# the version, as in ios-v0.2-beta1, makes a prerelease that isn't). The run
+# stops before building unless the notes have the line "### What's in <tag>"
+# and the tag is free or already on this commit. Then it adds the release to
+# the AltStore / SideStore source (packaging/ios/altstore-source.json) and
+# commits that to ios; if that part fails, the release is still out. A
+# release run leaves ios-latest alone. Runs on other branches publish nothing.
+#
 # No game data is built in or bundled: the app reads the player's own Dark
 # Forces files from its Documents folder (Files > On My iPhone > Dark Forces).
 # The package step fails if a game archive ever ends up in the app.
@@ -18,12 +30,22 @@ on:
     paths-ignore:
       - '**.md'
       - '**.png'
+      - 'docs/**'
+      - 'packaging/**'
   workflow_dispatch:
+    inputs:
+      release:
+        description: >-
+          Publish this build as a release with this tag (for example ios-v0.1),
+          created at the commit being built. Only on branch ios. Leave empty to
+          update ios-latest as usual.
+        required: false
+        default: ''
 
 # a newer push waits for the running build (rather than cancelling a long
 # ANGLE build); a build still waiting is replaced by the newest
 concurrency:
-  group: ios-${{ github.ref }}
+  group: ${{ inputs.release != '' && format('ios-release-{0}', inputs.release) || format('ios-{0}', github.ref) }}
   cancel-in-progress: false
 
 env:
@@ -36,6 +58,12 @@ env:
   # ANGLE_CACHE_VERSION.
   ANGLE_REV: 4b7308a36376199c095ccb0ab69b773daa8b9fbe
   ANGLE_CACHE_VERSION: v1
+  # The tag a manual run was asked to release; empty for pushes and ordinary runs.
+  RELEASE_TAG: ${{ inputs.release }}
+  # The files a release gets, space-separated.
+  RELEASE_IPAS: DarkForces-iOS-unsigned.ipa
+  # Release title; the tag's version is added after it (ios-v0.1 -> "Dark Forces for iOS v0.1").
+  RELEASE_TITLE: "Dark Forces for iOS"
 
 # publishing ios-latest needs to write releases
 permissions:
@@ -51,6 +79,39 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # Before the build: a release needs branch ios, a usable tag and notes
+      # written for it.
+      - name: Check release tag and notes
+        if: env.RELEASE_TAG != ''
+        run: |
+          set -e
+          if [ "$GITHUB_REF" != "refs/heads/ios" ]; then
+            echo "::error::Releases are made from branch ios only (this run is on $GITHUB_REF)."
+            exit 1
+          fi
+          case "$RELEASE_TAG" in
+            ios-v*) ;;
+            *) echo "::error::Release tag \"$RELEASE_TAG\" should look like ios-v0.1 (ios-v<version>)."; exit 1 ;;
+          esac
+          if ! git check-ref-format "refs/tags/$RELEASE_TAG"; then
+            echo "::error::\"$RELEASE_TAG\" can't be a git tag name."
+            exit 1
+          fi
+          # A tag already there must be on this commit, or the release's .ipa and
+          # its tag's source would differ (publishing doesn't move a tag).
+          REFS=$(git ls-remote origin "refs/tags/$RELEASE_TAG" "refs/tags/$RELEASE_TAG^{}")
+          TAGGED=$(echo "$REFS" | tail -n 1 | cut -f 1)
+          if [ -n "$TAGGED" ] && [ "$TAGGED" != "$GITHUB_SHA" ]; then
+            echo "::error::Tag $RELEASE_TAG is already on commit $TAGGED, not on $GITHUB_SHA (the commit this run builds). Pick a new tag."
+            exit 1
+          fi
+          if ! grep -qxF "### What's in ${RELEASE_TAG}" docs/ios/RELEASE_NOTES.md; then
+            echo "::error file=docs/ios/RELEASE_NOTES.md::No \"### What's in ${RELEASE_TAG}\" heading line. Update the release notes for ${RELEASE_TAG}, commit and push them, then run this again."
+            exit 1
+          fi
 
       # The build stamp: this run's number and today's date (UTC), in the app's
       # Info.plist (SWBuildNumber, SWBuildDate: "build 80 · Nov 9" under the
@@ -256,9 +317,10 @@ jobs:
           path: DarkForces-iOS-unsigned.ipa
           if-no-files-found: error
 
-      # The public test build: pushes to ios only (and manual runs of ios)
+      # The public test build: pushes to ios only (and ordinary manual runs of
+      # ios); a release run leaves ios-latest alone
       - name: Publish to "ios-latest" release
-        if: github.ref == 'refs/heads/ios'
+        if: github.ref == 'refs/heads/ios' && env.RELEASE_TAG == ''
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ios-latest
@@ -271,3 +333,103 @@ jobs:
             Test build of Dark Forces for iOS, rebuilt on every push. Game files are not included.
           files: DarkForces-iOS-unsigned.ipa
           fail_on_unmatched_files: true
+
+      # Release runs: only the files in RELEASE_IPAS, the title and whether it's
+      # a prerelease (a '-' in the version, after the "ios-").
+      - name: Prepare release
+        id: rel
+        if: github.ref == 'refs/heads/ios' && env.RELEASE_TAG != ''
+        run: |
+          set -e
+          if ! grep -qxF "### What's in ${RELEASE_TAG}" docs/ios/RELEASE_NOTES.md; then
+            echo "::error file=docs/ios/RELEASE_NOTES.md::No \"### What's in ${RELEASE_TAG}\" heading line."
+            exit 1
+          fi
+          rm -rf release && mkdir release
+          for ipa in $RELEASE_IPAS; do
+            if [ ! -f "$ipa" ]; then
+              echo "::error::$ipa (in RELEASE_IPAS) wasn't built."
+              exit 1
+            fi
+            # no game data in what's published (the package step checked the app)
+            if unzip -Z1 "$ipa" | grep -iE '\.(gob|lfd|lab|kpf|ogv|exe|zip)$'; then
+              echo "::error::Game data found in $ipa"
+              exit 1
+            fi
+            cp "$ipa" release/
+          done
+          ls -la release
+          VERSION=${RELEASE_TAG#ios-}
+          case "$VERSION" in
+            *-*) PRERELEASE=true; LATEST=false ;;
+            *) PRERELEASE=false; LATEST=true ;;
+          esac
+          echo "Release \"$RELEASE_TITLE $VERSION\", prerelease $PRERELEASE, latest $LATEST"
+          { echo "Build ${{ github.run_number }} · ${{ env.BUILD_DATE }}"; echo; cat docs/ios/RELEASE_NOTES.md; } > release-notes.md
+          {
+            echo "name=$RELEASE_TITLE $VERSION"
+            echo "prerelease=$PRERELEASE"
+            echo "latest=$LATEST"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Publish release for the tag
+        if: github.ref == 'refs/heads/ios' && env.RELEASE_TAG != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          # Creates the tag at the commit this run built (left out, GitHub would
+          # put a new tag on the default branch, master)
+          tag_name: ${{ env.RELEASE_TAG }}
+          target_commitish: ${{ github.sha }}
+          name: ${{ steps.rel.outputs.name }}
+          body_path: release-notes.md
+          prerelease: ${{ steps.rel.outputs.prerelease }}
+          make_latest: ${{ steps.rel.outputs.latest }}
+          files: release/*.ipa
+          fail_on_unmatched_files: true
+
+      # The AltStore / SideStore source (packaging/ios/altstore-source.json)
+      # gets the release just published: its size, SHA-256, date, download link
+      # and a summary of the notes (packaging/ios/update_altstore_source.py),
+      # committed to ios. A push by GITHUB_TOKEN starts no workflow run (and the
+      # message says [skip ci]), so this publishes no new ios-latest.
+      # continue-on-error: if anything here fails, the release (already out)
+      # still counts as a success.
+      - name: Add the release to the AltStore / SideStore source
+        if: github.ref == 'refs/heads/ios' && env.RELEASE_TAG != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_BRANCH: ios
+        run: |
+          set -euo pipefail
+          trap 'echo "::warning::The AltStore / SideStore source was not updated for ${RELEASE_TAG}. The release itself is published; add it to packaging/ios/altstore-source.json by hand."' ERR
+          SRC="$RUNNER_TEMP/altstore-source"
+          rm -rf "$SRC"
+          git clone --quiet --depth 1 --branch "$SOURCE_BRANCH" \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$SRC"
+          git -C "$SRC" config user.name "github-actions[bot]"
+          git -C "$SRC" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            # The script and the notes come from the commit just built; the
+            # source file from the newest ios
+            python3 -I packaging/ios/update_altstore_source.py \
+              --source "$SRC/packaging/ios/altstore-source.json" \
+              --tag "$RELEASE_TAG" --notes docs/ios/RELEASE_NOTES.md \
+              --ipa release/DarkForces-iOS-unsigned.ipa
+            if git -C "$SRC" diff --quiet; then
+              echo "The source already has ${RELEASE_TAG}"
+              break
+            fi
+            git -C "$SRC" commit --quiet -am "iOS: add ${RELEASE_TAG} to the AltStore / SideStore source [skip ci]"
+            if git -C "$SRC" push --quiet origin "HEAD:${SOURCE_BRANCH}"; then
+              echo "Added ${RELEASE_TAG} to the source on ${SOURCE_BRANCH}"
+              break
+            fi
+            if [ "$attempt" = 3 ]; then
+              false # gives up (the warning above)
+            fi
+            # Someone pushed in between: start again from the new branch head
+            git -C "$SRC" fetch --quiet --depth 1 origin "$SOURCE_BRANCH"
+            git -C "$SRC" reset --quiet --hard FETCH_HEAD
+          done
+          rm -rf "$SRC"

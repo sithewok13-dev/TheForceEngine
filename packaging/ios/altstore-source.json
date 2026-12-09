@@ -1,0 +1,90 @@
+{
+  "name": "Dark Forces for iPhone (unofficial)",
+  "identifier": "com.sithewok.darkforces.source",
+  "subtitle": "Star Wars: Dark Forces on iPhone and iPad, on The Force Engine",
+  "description": "An unofficial port of The Force Engine, the open-source rebuild of LucasArts' Jedi Engine, to iPhone and iPad, with touch controls. It plays Star Wars: Dark Forces: the Remaster (with its HD graphics) or the original game.\n\nYou need your own copy of Dark Forces (Steam or GOG). No game files are included.\n\nIt's a beta. Guide and bug reports: https://github.com/sithewok13-dev/TheForceEngine/tree/ios\n\nNot affiliated with or endorsed by Lucasfilm, Disney, LucasArts, Nightdive Studios or The Force Engine project.",
+  "iconURL": "https://raw.githubusercontent.com/sithewok13-dev/TheForceEngine/ios/ios/Assets.xcassets/AppIcon.appiconset/Icon-1024.png",
+  "website": "https://github.com/sithewok13-dev/TheForceEngine/tree/ios",
+  "tintColor": "#d9a21b",
+  "apps": [
+    {
+      "name": "Dark Forces",
+      "bundleIdentifier": "com.sithewok.darkforces",
+      "developerName": "sithewok13-dev",
+      "subtitle": "Star Wars: Dark Forces with touch controls",
+      "localizedDescription": "Play Star Wars: Dark Forces on iPhone and iPad: the Dark Forces Remaster (with its HD graphics) or the original 1995 game. It's an unofficial port of The Force Engine, by Lucius (luciusDXL) and the TFE contributors.\n\n- The whole game, from the Agent menu to the Arc Hammer, with its music and sound; menus and briefings by touch.\n- The Remaster's HD graphics, on and off with HD in the tray.\n- Touch controls: a move stick under your left thumb, drag to look, FIRE, ALT, JUMP, CROUCH, USE and MAP, and a weapon wheel with each weapon's own picture.\n- Buttons for your items: PDA, headlamp, IR goggles, gas mask and ice cleats\n- Quick save and quick load on a short hold.\n- 60 or 120 frames a second, tilt aiming, see-through buttons.\n- CAMERA: photos, bursts, group selfies with the enemies posing, Action Freeze and a cinematic burst.\n- A cheat (sithewok): god mode, every weapon, full ammo, fly, walk through walls, jump to any mission.\n- AUTOPLAY: Kyle fights by himself, for screen recordings.\n\nYou need your own copy of Dark Forces (Steam or GOG); no game files are included. Open the app once, then copy your game folder into Files > On My iPhone > Dark Forces.\n\nIt's a beta: expect bugs, and back up your saves. Dark Forces has no multiplayer.\n\nGuide: https://github.com/sithewok13-dev/TheForceEngine/tree/ios\n\nNot affiliated with or endorsed by Lucasfilm, Disney, LucasArts, Nightdive Studios or The Force Engine project. Free software under the GNU GPL v2.",
+      "iconURL": "https://raw.githubusercontent.com/sithewok13-dev/TheForceEngine/ios/ios/Assets.xcassets/AppIcon.appiconset/Icon-1024.png",
+      "tintColor": "#d9a21b",
+      "category": "games",
+      "screenshots": [
+        {
+          "imageURL": "https://raw.githubusercontent.com/sithewok13-dev/TheForceEngine/ios/docs/ios/screenshots/talay-stormtroopers.jpg",
+          "width": 1560,
+          "height": 720
+        },
+        {
+          "imageURL": "https://raw.githubusercontent.com/sithewok13-dev/TheForceEngine/ios/docs/ios/screenshots/dark-trooper.jpg",
+          "width": 1560,
+          "height": 720
+        },
+        {
+          "imageURL": "https://raw.githubusercontent.com/sithewok13-dev/TheForceEngine/ios/docs/ios/screenshots/executor-firefight.jpg",
+          "width": 1560,
+          "height": 720
+        },
+        {
+          "imageURL": "https://raw.githubusercontent.com/sithewok13-dev/TheForceEngine/ios/docs/ios/screenshots/jabba-mortar.jpg",
+          "width": 1560,
+          "height": 720
+        },
+        {
+          "imageURL": "https://raw.githubusercontent.com/sithewok13-dev/TheForceEngine/ios/docs/ios/screenshots/dark-trooper-phase2.jpg",
+          "width": 1560,
+          "height": 720
+        },
+        {
+          "imageURL": "https://raw.githubusercontent.com/sithewok13-dev/TheForceEngine/ios/docs/ios/screenshots/talay-officers.jpg",
+          "width": 1560,
+          "height": 720
+        },
+        {
+          "imageURL": "https://raw.githubusercontent.com/sithewok13-dev/TheForceEngine/ios/docs/ios/screenshots/executor-stormtroopers.jpg",
+          "width": 1560,
+          "height": 720
+        },
+        {
+          "imageURL": "https://raw.githubusercontent.com/sithewok13-dev/TheForceEngine/ios/docs/ios/screenshots/executor-hangar.jpg",
+          "width": 1560,
+          "height": 720
+        }
+      ],
+      "versions": [
+        {
+          "version": "1.0",
+          "buildVersion": "31",
+          "marketingVersion": "ios-latest",
+          "date": "2026-11-09T16:51:22Z",
+          "localizedDescription": "The newest test build (build 31, Nov 9), before the first numbered release. It may not have been tried yet.\n\nNotes: https://github.com/sithewok13-dev/TheForceEngine/releases/tag/ios-latest",
+          "downloadURL": "https://github.com/sithewok13-dev/TheForceEngine/releases/download/ios-latest/DarkForces-iOS-unsigned.ipa",
+          "size": 17442186,
+          "minOSVersion": "18.0"
+        }
+      ],
+      "version": "1.0",
+      "versionDate": "2026-11-09T16:51:22Z",
+      "versionDescription": "The newest test build (build 31, Nov 9), before the first numbered release. It may not have been tried yet.\n\nNotes: https://github.com/sithewok13-dev/TheForceEngine/releases/tag/ios-latest",
+      "downloadURL": "https://github.com/sithewok13-dev/TheForceEngine/releases/download/ios-latest/DarkForces-iOS-unsigned.ipa",
+      "size": 17442186,
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSPhotoLibraryAddUsageDescription": "CAMERA saves your photos and selfies of the game to your photo library.",
+          "NSMotionUsageDescription": "Turning the device aims, while tilt aiming is on (hold MENU to set it).",
+          "NSBluetoothAlwaysUsageDescription": "Dark Forces uses Bluetooth to talk to your game controller."
+        }
+      }
+    }
+  ],
+  "news": [],
+  "headerURL": "https://raw.githubusercontent.com/sithewok13-dev/TheForceEngine/ios/docs/ios/screenshots/talay-stormtroopers.jpg"
+}
