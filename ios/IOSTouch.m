@@ -477,6 +477,9 @@ static IOSTouchRect _rCamRowBack, _rCamOptBack, _rOpacityBack;
 static double _fBurstX = 0.0, _fBurstY = 0.0;
 static double _fCloseX = 0.0, _fCloseY = 0.0;
 static double _fCamMessageX = 0.0, _fCamMessageY = 0.0;
+// (Dark Forces) where the game's own message line goes, fractions of the
+// screen: its left, its top, and the right it mustn't pass (IOSTouch_GetMessagePlace)
+static float _afMessagePlace[3] = { 0.0f, 0.0f, 0.0f };
 static double _fFpsX = 0.0, _fFpsY = 0.0;
 
 static double IOSTouch_DistToRect(double px, double py, const IOSTouchRect *r)
@@ -965,6 +968,22 @@ static void IOSTouch_LayoutButtons(double W, double H, double inLeft, double inT
   if (prMessages->bValid) _fCamMessageY = fmax(_fCamMessageY, prMessages->y1);
   _fCamMessageY += 16;
 
+  // (Dark Forces) The game's message line ("ICE CLEATS ON"): under the
+  // top-left row, its left at NEXT WPN's left, its top a little below the
+  // lowest button there (the items the player has too, with the room their
+  // glow and battery ring take, and their short row under it where they
+  // dropped to one); up to the right safe edge
+  {
+    double yLow = fmax(_aButtons[BTN_NEXTWPN].y + _aButtons[BTN_NEXTWPN].radius,
+                       _aButtons[BTN_MAP].y + _aButtons[BTN_MAP].radius);
+    for (int i = BTN_PDA; i <= BTN_CLEATS; i++) {
+      if (_ulLayoutItems & IOSTouch_ItemOf(i)) yLow = fmax(yLow, _aButtons[i].y + _aButtons[i].radius + 4.0);
+    }
+    _afMessagePlace[0] = (float)((_aButtons[BTN_NEXTWPN].x - _aButtons[BTN_NEXTWPN].radius) / W);
+    _afMessagePlace[1] = (float)((yLow + 6.0) / H);
+    _afMessagePlace[2] = (float)((right - 4.0) / W);
+  }
+
   // RESUME in the middle of the screen, below the game's "Paused" (centred
   // at 0.4 of the height of the HUD's frame)
   {
@@ -1029,6 +1048,11 @@ static void IOSTouch_SetHudFrame(double W, double H, double inLeft, double inTop
 void IOSTouch_GetHudFrame(float afFrame[4])
 {
   memcpy(afFrame, _afHudFrame, sizeof(_afHudFrame));
+}
+
+void IOSTouch_GetMessagePlace(float afPlace[3])
+{
+  memcpy(afPlace, _afMessagePlace, sizeof(_afMessagePlace));
 }
 
 // ---------------------------------------------------------------- touches
@@ -2782,65 +2806,12 @@ void IOSTouch_SetWeaponIcon(int iWeapon, const unsigned char *pubRGBA, int iWidt
 }
 
 // ------------------------------------------------- the items' pictures
-// The gas mask's and the ice cleats' pictures, the game's own pickups, which
-// the game hands over from the player's data as it does the wheel's icons
-// (IOSTouch_WantedItemIcons, IOSTouch_SetItemIcon). The headlamp, the IR
-// goggles and the PDA are drawn by the view (the game has no picture of the
-// first and last, and its goggles are too thin to read on a button); so is a
-// picture the game couldn't give: its name shows instead.
-#define IOSTOUCH_ITEM_PICTURED (IOSTOUCH_ITEM_MASK | IOSTOUCH_ITEM_CLEATS)
+// (Dark Forces) All five drawn by the view, in one style; the number of an
+// item's bit (IOSTOUCH_ITEM_PDA 0 ... IOSTOUCH_ITEM_CLEATS 4) picks its
+// drawing. LAMP, IR and MASK use the shared battery: on, they show it in a
+// ring (IOSTouchHud.fBattery).
 #define IOSTOUCH_ITEM_COUNT 5
-typedef struct {
-  int bHave, bGaveUp, bAsked;
-  double tAsked;
-  int w, h;
-  unsigned char aub[IOSTOUCH_ICON_MAX * IOSTOUCH_ICON_MAX * 4];
-} IOSTouchItemIcon;
-static IOSTouchItemIcon _aItemIcons[IOSTOUCH_ITEM_COUNT]; // (by the item's bit's number)
-static unsigned int _ulItemIconsNew = 0; // items whose picture the view hasn't taken yet
-
-// An item's bit's number (IOSTOUCH_ITEM_PDA 0 ... IOSTOUCH_ITEM_CLEATS 4), or -1
-static int IOSTouch_ItemIndex(unsigned int ulItem)
-{
-  for (int k = 0; k < IOSTOUCH_ITEM_COUNT; k++) {
-    if (ulItem == (1u << k)) return k;
-  }
-  return -1;
-}
-
-unsigned int IOSTouch_WantedItemIcons(double tNow)
-{
-  if (_iMode != IOSTOUCH_GAMEPLAY || !_hud.bValid) return 0;
-  unsigned int ul = 0;
-  for (int k = 0; k < IOSTOUCH_ITEM_COUNT; k++) {
-    if (!(IOSTOUCH_ITEM_PICTURED & (1u << k))) continue;
-    IOSTouchItemIcon *pi = &_aItemIcons[k];
-    if (pi->bHave || pi->bGaveUp) continue;
-    if (pi->bAsked && tNow - pi->tAsked < 1.0) continue;
-    pi->bAsked = 1;
-    pi->tAsked = tNow;
-    ul |= 1u << k;
-  }
-  return ul;
-}
-
-void IOSTouch_SetItemIcon(unsigned int ulItem, const unsigned char *pubRGBA, int iWidth, int iHeight)
-{
-  const int k = IOSTouch_ItemIndex(ulItem);
-  if (k < 0 || !(IOSTOUCH_ITEM_PICTURED & ulItem)) return;
-  IOSTouchItemIcon *pi = &_aItemIcons[k];
-  if (!pubRGBA || iWidth <= 0 || iHeight <= 0 || iWidth > IOSTOUCH_ICON_MAX || iHeight > IOSTOUCH_ICON_MAX) {
-    if (!pi->bHave) pi->bGaveUp = 1; // its name shows instead
-    _ulItemIconsNew |= ulItem;
-    return;
-  }
-  pi->w = iWidth;
-  pi->h = iHeight;
-  memcpy(pi->aub, pubRGBA, (size_t)iWidth * iHeight * 4);
-  pi->bHave = 1;
-  pi->bGaveUp = 0;
-  _ulItemIconsNew |= ulItem;
-}
+#define IOSTOUCH_ITEM_BATTERY (IOSTOUCH_ITEM_HEADLAMP | IOSTOUCH_ITEM_GOGGLES | IOSTOUCH_ITEM_MASK)
 
 // ------------------------------------------------- the wheel's layout
 // Each slice shows its icon in a box IOSTOUCH_WHEEL_ICON x k points square,
@@ -4449,11 +4420,13 @@ typedef struct {
   int bRunSaved;          // whether the app's settings say ALWAYS RUN is on
   int ctBombsShown;       // what BOMB's label says (-1: not yet set)
   unsigned int ulItemsShown, ulItemsOnShown; // (Dark Forces) the items' buttons as last shown, and lit
-  int bItemPicsMade;                          // ...their pictures (refreshItemPictures):
-  CALayer *aItemPics[IOSTOUCH_ITEM_COUNT];    // the game's (MASK, CLEATS), else nil
-  CAShapeLayer *aItemLines[IOSTOUCH_ITEM_COUNT]; // drawn (PDA, LAMP, IR), else nil: the outlines
-  CAShapeLayer *aItemGlass[IOSTOUCH_ITEM_COUNT]; // ...and the screen or lenses
-  CAShapeLayer *lampBeam;                     // LAMP's beam, while it is on
+  int bItemPicsMade;                          // ...their pictures (refreshItemPictures), each in a box
+  CALayer *aItemBox[IOSTOUCH_ITEM_COUNT];     // (its shadow: dark off, the item's glow on)
+  CALayer *aItemOff[IOSTOUCH_ITEM_COUNT];     // the drawing off
+  CALayer *aItemOn[IOSTOUCH_ITEM_COUNT];      // ...and on (the PDA's: none)
+  CAShapeLayer *aItemTrack[IOSTOUCH_ITEM_COUNT]; // LAMP, IR, MASK: the battery ring's faint track
+  CAShapeLayer *aItemBattery[IOSTOUCH_ITEM_COUNT]; // ...and the battery left on it
+  int iBatteryShown;                          // the battery as last shown (in 1/200ths; -1 not known)
   int iGyroModeSaved;     // tilt aiming's mode and sensitivity as the app's settings have them
   int iGyroSensSaved;
   int iGyroLabels;        // what GYRO's and SENS's labels say (-1: not yet set)
@@ -4585,6 +4558,7 @@ typedef struct {
 - (void)placeMessages;
 - (void)refreshButtonLooks;
 - (void)refreshItemPictures;
+- (void)makeItemPictures;
 - (void)refreshStick;
 - (void)refreshAutoplayThumbs;
 - (void)syncWheel;
@@ -4687,6 +4661,7 @@ static CAShapeLayer *IOSTouch_MakeHoldRing(CGFloat r)
       aButtonViews[i] = l;
       [self addSubview:l];
     }
+    [self makeItemPictures]; // (the items' buttons: drawings, no ring)
 
     // Rings that fill while QUICK SAVE, QUICK LOAD and MENU are held. QUICK
     // SAVE's and QUICK LOAD's look the same, and fill as quickly.
@@ -5373,7 +5348,9 @@ static void IOSTouch_CheatEmblemPaths(CGFloat cx, CGFloat cy, CGFloat r, UIBezie
       const IOSTouchSlot *s = &_aSlots[t];
       bHeld = s->touch && s->role == ROLE_BUTTON && s->button == BTN_MENU && s->bFired && s->trayButton == i;
     }
-    l.backgroundColor = [UIColor colorWithWhite:(bHeld ? 1.0 : 0.0) alpha:(bHeld ? 0.30 : 0.22)];
+    if (!IOSTouch_ItemOf(i)) { // (the items' buttons: no back, no ring)
+      l.backgroundColor = [UIColor colorWithWhite:(bHeld ? 1.0 : 0.0) alpha:(bHeld ? 0.30 : 0.22)];
+    }
     // The open console (on MENU and the tray's keyboard), the FPS readout
     // being on (on the tray's FPS) and tilt aiming being on (on the tray's
     // GYRO) stand out in yellow, at full strength
@@ -5397,7 +5374,7 @@ static void IOSTouch_CheatEmblemPaths(CGFloat cx, CGFloat cy, CGFloat r, UIBezie
     // FLY and NOCLIP, and the rings, are inside theirs)
     if (!bTray) alpha *= _fCtrlOpacity;
     l.alpha = alpha;
-    if (i != BTN_FIRE) {
+    if (i != BTN_FIRE && !IOSTouch_ItemOf(i)) {
       l.layer.borderColor = bOn ? [UIColor colorWithRed:1.0 green:0.85 blue:0.3 alpha:0.95].CGColor
                                 : [UIColor colorWithWhite:1.0 alpha:0.4].CGColor;
     }
@@ -5618,160 +5595,240 @@ static CGImageRef IOSTouch_MakeIconImage(const unsigned char *pub, int w, int h)
 
 // ---- the items' pictures (Dark Forces)
 
-// The drawn items' pictures, in a box s points across (the button), our own
-// drawings in the thermal detonator's manner: k is the item's bit's number
-// (PDA 0, the headlamp 1, the IR goggles 2). *ppLines is stroked, *ppGlass
-// (the PDA's screen, the lamp's lens, the goggles' lenses) filled; *ppBeam is
-// the lamp's beam, out of the lens to the left.
-static void IOSTouch_ItemDrawingPaths(int k, CGFloat s, UIBezierPath **ppLines, UIBezierPath **ppGlass, UIBezierPath **ppBeam)
+static UIColor *IOSTouch_RGBA(int r, int g, int b, CGFloat a)
 {
-  const CGFloat u = s / 34.0; // (drawn on a 34 pt button)
-  UIBezierPath *lines = [UIBezierPath bezierPath];
-  UIBezierPath *glass = [UIBezierPath bezierPath];
-  UIBezierPath *beam = nil;
-  if (k == 0) {
-    // the PDA: a handheld, its screen at the top, three keys under it
-    [lines appendPath:[UIBezierPath bezierPathWithRoundedRect:CGRectMake(11 * u, 5 * u, 12 * u, 24 * u) cornerRadius:2.5 * u]];
-    for (int i = -1; i <= 1; i++) {
-      [lines appendPath:[UIBezierPath bezierPathWithArcCenter:CGPointMake((17 + 3 * i) * u, 24.5 * u) radius:0.8 * u
-                                                   startAngle:0 endAngle:2 * M_PI clockwise:YES]];
-    }
-    [glass appendPath:[UIBezierPath bezierPathWithRoundedRect:CGRectMake(13.5 * u, 8 * u, 7 * u, 11 * u) cornerRadius:1.0 * u]];
-  }
-  else if (k == 1) {
-    // the headlamp: the lamp facing left, its lens at the front, and the
-    // band round the head behind it
-    [lines appendPath:[UIBezierPath bezierPathWithRoundedRect:CGRectMake(15 * u, 11 * u, 8 * u, 12 * u) cornerRadius:2.0 * u]];
-    [lines moveToPoint:CGPointMake(23 * u, 13.5 * u)];
-    [lines addCurveToPoint:CGPointMake(23 * u, 20.5 * u) controlPoint1:CGPointMake(32 * u, 10 * u) controlPoint2:CGPointMake(32 * u, 24 * u)];
-    UIBezierPath *lens = [UIBezierPath bezierPathWithOvalInRect:CGRectMake(11.5 * u, 10 * u, 5 * u, 14 * u)];
-    [lines appendPath:lens];
-    [glass appendPath:lens];
-    beam = [UIBezierPath bezierPath];
-    [beam moveToPoint:CGPointMake(13 * u, 11.5 * u)];
-    [beam addLineToPoint:CGPointMake(0, 4 * u)];
-    [beam addLineToPoint:CGPointMake(0, 30 * u)];
-    [beam addLineToPoint:CGPointMake(13 * u, 22.5 * u)];
-    [beam closePath];
-  }
-  else {
-    // the IR goggles: two round lenses, the bridge between them, the strap
-    for (int i = 0; i < 2; i++) {
-      UIBezierPath *lens = [UIBezierPath bezierPathWithArcCenter:CGPointMake((11.5 + 11 * i) * u, 18 * u) radius:5 * u
-                                                      startAngle:0 endAngle:2 * M_PI clockwise:YES];
-      [lines appendPath:lens];
-      [glass appendPath:lens];
-    }
-    [lines moveToPoint:CGPointMake(15.8 * u, 15.5 * u)];
-    [lines addQuadCurveToPoint:CGPointMake(18.2 * u, 15.5 * u) controlPoint:CGPointMake(17 * u, 13.5 * u)];
-    [lines moveToPoint:CGPointMake(6.5 * u, 17 * u)];
-    [lines addLineToPoint:CGPointMake(2.5 * u, 15 * u)];
-    [lines moveToPoint:CGPointMake(27.5 * u, 17 * u)];
-    [lines addLineToPoint:CGPointMake(31.5 * u, 15 * u)];
-    // and the night-vision tubes' caps above the lenses
-    for (int i = 0; i < 2; i++) {
-      [lines appendPath:[UIBezierPath bezierPathWithRoundedRect:CGRectMake((9 + 11 * i) * u, 9.5 * u, 5 * u, 3 * u) cornerRadius:1.0 * u]];
-    }
-  }
-  *ppLines = lines;
-  *ppGlass = glass;
-  *ppBeam = beam;
+  return [UIColor colorWithRed:r / 255.0 green:g / 255.0 blue:b / 255.0 alpha:a];
 }
 
-// The items' buttons' pictures, made once: the gas mask's and the ice
-// cleats' a layer for the game's picture (empty until it comes); the PDA's,
-// the headlamp's and the IR goggles' drawn (and LAMP's beam, hidden)
+// One shape of an item's drawing, added to the layer it is drawn in (nil
+// fill or stroke: none)
+static CAShapeLayer *IOSTouch_ItemShape(CALayer *into, UIBezierPath *path, UIColor *fill, UIColor *stroke, CGFloat width)
+{
+  CAShapeLayer *l = [CAShapeLayer layer];
+  l.frame = into.bounds;
+  l.path = path.CGPath;
+  l.fillColor = fill ? fill.CGColor : [UIColor clearColor].CGColor;
+  l.strokeColor = stroke ? stroke.CGColor : [UIColor clearColor].CGColor;
+  l.lineWidth = width;
+  [into addSublayer:l];
+  return l;
+}
+
+static UIBezierPath *IOSTouch_ItemCircle(CGFloat u, CGFloat cx, CGFloat cy, CGFloat r)
+{
+  return [UIBezierPath bezierPathWithArcCenter:CGPointMake(cx * u, cy * u) radius:r * u
+                                    startAngle:0 endAngle:2 * M_PI clockwise:YES];
+}
+
+// An item's drawing, off or on, in a box s points across: our own, on a 44
+// unit grid (the owner's chosen mockup: shapes and colours as drawn there),
+// strokes 82% white. k is the item's bit's number: 0 the PDA, 1 the
+// headlamp, 2 the IR goggles, 3 the gas mask, 4 the ice cleats.
+static CALayer *IOSTouch_ItemArt(int k, int bOn, CGFloat s)
+{
+  const CGFloat u = s / 44.0;
+#define P(x, y) CGPointMake((x) * u, (y) * u)
+  CALayer *art = [CALayer layer];
+  art.frame = CGRectMake(0, 0, s, s);
+  UIColor *W = [UIColor colorWithWhite:1.0 alpha:0.82];
+  if (k == 0) {
+    // the PDA: a handheld, its green screen, a key
+    IOSTouch_ItemShape(art, [UIBezierPath bezierPathWithRoundedRect:CGRectMake(13 * u, 6 * u, 18 * u, 30 * u) cornerRadius:3 * u],
+                       nil, W, 2.2);
+    IOSTouch_ItemShape(art, [UIBezierPath bezierPathWithRoundedRect:CGRectMake(16.5 * u, 10 * u, 11 * u, 13 * u) cornerRadius:1 * u],
+                       IOSTouch_RGBA(120, 220, 140, 0.55), nil, 0);
+    IOSTouch_ItemShape(art, IOSTouch_ItemCircle(u, 22, 29.5, 2), W, nil, 0);
+  }
+  else if (k == 1) {
+    // the headlamp: the band over the head, the lamp, its lens facing
+    // right; on, a warm beam out of the lens and the lens yellow
+    if (bOn) {
+      UIBezierPath *beam = [UIBezierPath bezierPath];
+      [beam moveToPoint:P(28, 15)];
+      [beam addLineToPoint:P(43, 7)];
+      [beam addLineToPoint:P(43, 37)];
+      [beam addLineToPoint:P(28, 29)];
+      [beam closePath];
+      CAShapeLayer *mask = [CAShapeLayer layer];
+      mask.frame = art.bounds;
+      mask.path = beam.CGPath;
+      CAGradientLayer *g = [CAGradientLayer layer];
+      g.frame = art.bounds;
+      g.startPoint = CGPointMake(28.0 / 44.0, 0.5);
+      g.endPoint = CGPointMake(43.0 / 44.0, 0.5);
+      g.colors = @[ (id)IOSTouch_RGBA(255, 226, 120, 0.9).CGColor, (id)IOSTouch_RGBA(255, 226, 120, 0.0).CGColor ];
+      g.mask = mask;
+      [art addSublayer:g];
+    }
+    UIBezierPath *band = [UIBezierPath bezierPath];
+    [band moveToPoint:P(6, 22)];
+    [band addQuadCurveToPoint:P(18, 11) controlPoint:P(6, 11)];
+    IOSTouch_ItemShape(art, band, nil, W, 2.2);
+    IOSTouch_ItemShape(art, [UIBezierPath bezierPathWithRoundedRect:CGRectMake(14 * u, 14 * u, 11 * u, 16 * u) cornerRadius:2.5 * u],
+                       nil, W, 2.2);
+    IOSTouch_ItemShape(art, [UIBezierPath bezierPathWithOvalInRect:CGRectMake((26.5 - 2.6) * u, (22 - 6) * u, 5.2 * u, 12 * u)],
+                       bOn ? IOSTouch_RGBA(255, 227, 122, 1.0) : W, nil, 0);
+  }
+  else if (k == 2) {
+    // the IR goggles: two round lenses, the bridge, the strap; on, the
+    // lenses bright green with a green halo round each
+    UIColor *green = bOn ? IOSTouch_RGBA(90, 255, 120, 0.85) : nil;
+    IOSTouch_ItemShape(art, IOSTouch_ItemCircle(u, 14, 22, 7.5), green, W, 2.2);
+    IOSTouch_ItemShape(art, IOSTouch_ItemCircle(u, 30, 22, 7.5), green, W, 2.2);
+    UIBezierPath *bridge = [UIBezierPath bezierPath];
+    [bridge moveToPoint:P(21.5, 22)];
+    [bridge addLineToPoint:P(22.5, 22)];
+    IOSTouch_ItemShape(art, bridge, nil, W, 3.0);
+    UIBezierPath *strap = [UIBezierPath bezierPath];
+    [strap moveToPoint:P(6.5, 22)];
+    [strap addLineToPoint:P(3, 22)];
+    [strap moveToPoint:P(37.5, 22)];
+    [strap addLineToPoint:P(41, 22)];
+    IOSTouch_ItemShape(art, strap, nil, W, 2.0);
+    if (bOn) {
+      IOSTouch_ItemShape(art, IOSTouch_ItemCircle(u, 14, 22, 10), nil, IOSTouch_RGBA(90, 255, 120, 0.35), 3.0);
+      IOSTouch_ItemShape(art, IOSTouch_ItemCircle(u, 30, 22, 10), nil, IOSTouch_RGBA(90, 255, 120, 0.35), 3.0);
+    }
+  }
+  else if (k == 3) {
+    // the gas mask: the face, two eyepieces, the round filter with a cross;
+    // on, the eyepieces cyan and three breath puffs under the filter
+    UIBezierPath *face = [UIBezierPath bezierPath];
+    [face moveToPoint:P(10, 12)];
+    [face addQuadCurveToPoint:P(34, 12) controlPoint:P(22, 4)];
+    [face addLineToPoint:P(33, 26)];
+    [face addQuadCurveToPoint:P(11, 26) controlPoint:P(22, 38)];
+    [face closePath];
+    IOSTouch_ItemShape(art, face, nil, W, 2.2);
+    UIColor *cyan = bOn ? IOSTouch_RGBA(120, 230, 255, 0.95) : nil;
+    IOSTouch_ItemShape(art, IOSTouch_ItemCircle(u, 16.5, 17, 3.2), cyan, W, 1.8);
+    IOSTouch_ItemShape(art, IOSTouch_ItemCircle(u, 27.5, 17, 3.2), cyan, W, 1.8);
+    IOSTouch_ItemShape(art, IOSTouch_ItemCircle(u, 22, 31, 4.6), nil, W, 2.0);
+    UIBezierPath *cross = [UIBezierPath bezierPath];
+    [cross moveToPoint:P(19.5, 31)];
+    [cross addLineToPoint:P(24.5, 31)];
+    [cross moveToPoint:P(22, 28.5)];
+    [cross addLineToPoint:P(22, 33.5)];
+    IOSTouch_ItemShape(art, cross, nil, W, 1.2);
+    if (bOn) {
+      UIBezierPath *puffs = [UIBezierPath bezierPath];
+      const CGFloat aPuff[3][2] = { { 14, 38 }, { 22, 38.5 }, { 30, 38 } };
+      for (int i = 0; i < 3; i++) {
+        const CGFloat x = aPuff[i][0], y = aPuff[i][1];
+        [puffs moveToPoint:P(x, y)];
+        [puffs addQuadCurveToPoint:P(x, y + 4) controlPoint:P(x - 2, y + 2)];
+      }
+      IOSTouch_ItemShape(art, puffs, nil, IOSTouch_RGBA(160, 235, 255, 0.8), 1.3);
+    }
+  }
+  else {
+    // the ice cleats: a boot, spikes under its sole; on, the boot faintly
+    // blue inside and the spikes light blue
+    UIBezierPath *boot = [UIBezierPath bezierPath];
+    [boot moveToPoint:P(13, 7)];
+    [boot addLineToPoint:P(22, 7)];
+    [boot addLineToPoint:P(22, 22)];
+    [boot addQuadCurveToPoint:P(25, 25) controlPoint:P(22, 24)];
+    [boot addLineToPoint:P(34, 28)];
+    [boot addQuadCurveToPoint:P(37, 32) controlPoint:P(37, 29)];
+    [boot addLineToPoint:P(37, 34)];
+    [boot addLineToPoint:P(11, 34)];
+    [boot closePath];
+    CAShapeLayer *b = IOSTouch_ItemShape(art, boot, bOn ? IOSTouch_RGBA(160, 220, 255, 0.25) : nil, W, 2.2);
+    b.lineJoin = kCALineJoinRound;
+    UIBezierPath *spikes = [UIBezierPath bezierPath];
+    for (int i = 0; i < 5; i++) {
+      const CGFloat x = 13 + 5 * i;
+      [spikes moveToPoint:P(x, 34)];
+      [spikes addLineToPoint:P(x + 1.5, 38)];
+      [spikes addLineToPoint:P(x + 3, 34)];
+    }
+    IOSTouch_ItemShape(art, spikes, nil, bOn ? IOSTouch_RGBA(191, 233, 255, 1.0) : W, 1.6);
+  }
+#undef P
+  return art;
+}
+
+// The items' buttons' looks, made once: no ring and no back, only the
+// drawing (each off and on), in a box with a soft shadow; LAMP's, IR's and
+// MASK's battery ring (hidden). The buttons are as large as before (their
+// touch area); only the box's contents show.
 - (void)makeItemPictures
 {
   bItemPicsMade = 1;
+  iBatteryShown = -2;
   for (int k = 0; k < IOSTOUCH_ITEM_COUNT; k++) {
     const int i = BTN_PDA + k;
+    UILabel *l = aButtonViews[i];
+    l.text = @"";
+    l.backgroundColor = [UIColor clearColor];
+    l.layer.borderWidth = 0.0;
+    l.clipsToBounds = NO; // (the battery ring reaches a little past the button)
     const CGFloat s = _aButtons[i].radius * 2.0;
-    const CGRect box = CGRectMake(0, 0, s, s);
-    if (IOSTOUCH_ITEM_PICTURED & (1u << k)) {
-      CALayer *pic = [CALayer layer];
-      pic.frame = CGRectInset(box, 5.0, 5.0);
-      pic.contentsGravity = kCAGravityResizeAspect;
-      pic.shadowOffset = CGSizeZero;
-      pic.shadowRadius = 3.0;
-      pic.shadowColor = [UIColor colorWithRed:1.0 green:0.9 blue:0.6 alpha:1.0].CGColor;
-      pic.shadowOpacity = 0.0f;
-      pic.hidden = YES;
-      [aButtonViews[i].layer addSublayer:pic];
-      aItemPics[k] = pic;
-      continue;
+    CALayer *box = [CALayer layer];
+    box.frame = CGRectMake(0, 0, s, s);
+    box.shadowOffset = CGSizeZero;
+    [l.layer addSublayer:box];
+    aItemBox[k] = box;
+    aItemOff[k] = IOSTouch_ItemArt(k, 0, s);
+    [box addSublayer:aItemOff[k]];
+    if (k != 0) {
+      aItemOn[k] = IOSTouch_ItemArt(k, 1, s);
+      aItemOn[k].hidden = YES;
+      [box addSublayer:aItemOn[k]];
     }
-    UIBezierPath *lines = nil, *glass = nil, *beam = nil;
-    IOSTouch_ItemDrawingPaths(k, s, &lines, &glass, &beam);
-    if (beam) {
-      lampBeam = [CAShapeLayer layer];
-      lampBeam.frame = box;
-      lampBeam.path = beam.CGPath;
-      lampBeam.fillColor = [UIColor colorWithRed:1.0 green:0.84 blue:0.35 alpha:0.42].CGColor;
-      lampBeam.hidden = YES;
-      [aButtonViews[i].layer addSublayer:lampBeam];
+    if (IOSTOUCH_ITEM_BATTERY & (1u << k)) {
+      // (from the top, clockwise; a little outside the 44-unit drawing, as
+      // in the mockup, and clear of the next button's)
+      UIBezierPath *ring = [UIBezierPath bezierPathWithArcCenter:CGPointMake(s * 0.5, s * 0.5) radius:s * 0.5 + 2.5
+                                                      startAngle:-M_PI_2 endAngle:1.5 * M_PI clockwise:YES];
+      aItemTrack[k] = IOSTouch_ItemShape(box, ring, nil, [UIColor colorWithWhite:1.0 alpha:0.12], 2.3);
+      aItemBattery[k] = IOSTouch_ItemShape(box, ring, nil, IOSTouch_RGBA(123, 227, 138, 1.0), 2.3);
+      aItemBattery[k].lineCap = kCALineCapRound;
+      aItemTrack[k].hidden = aItemBattery[k].hidden = YES;
     }
-    CAShapeLayer *g = [CAShapeLayer layer];
-    g.frame = box;
-    g.path = glass.CGPath;
-    g.shadowOffset = CGSizeZero;
-    g.shadowRadius = 3.5;
-    g.shadowOpacity = 0.0f;
-    [aButtonViews[i].layer addSublayer:g];
-    aItemGlass[k] = g;
-    CAShapeLayer *l = [CAShapeLayer layer];
-    l.frame = box;
-    l.path = lines.CGPath;
-    l.fillColor = [UIColor clearColor].CGColor;
-    l.strokeColor = [UIColor colorWithWhite:1.0 alpha:0.85].CGColor;
-    l.lineWidth = 1.5;
-    l.lineCap = kCALineCapRound;
-    l.lineJoin = kCALineJoinRound;
-    [aButtonViews[i].layer addSublayer:l];
-    aItemLines[k] = l;
   }
 }
 
-// The items' buttons' pictures as the items are: on, LAMP's beam out and its
-// lens glowing warm yellow, IR's lenses glowing green, MASK's and CLEATS'
-// pictures brighter with a glow (and each one's rim lit: refreshButtonLooks);
-// the PDA has no on. A picture the game couldn't give leaves the button its
-// name. Takes the pictures the game has handed over since.
+// The items' buttons as the items are: the drawing off or on, with a soft
+// dark shadow off (readable over bright scenes) and the item's glow on (the
+// lamp warm yellow, the goggles green, the mask cyan, the cleats warm);
+// LAMP, IR and MASK while on, the battery left in a ring: green above half,
+// yellow from a fifth, red below. The PDA has no on.
 - (void)refreshItemPictures
 {
   if (!bItemPicsMade) [self makeItemPictures];
-  const unsigned int ulNew = _ulItemIconsNew;
-  _ulItemIconsNew = 0;
+  const float fBattery = _hud.fBattery;
+  iBatteryShown = (fBattery < 0.0f) ? -1 : (int)(fBattery * 200.0f + 0.5f);
   [CATransaction begin];
   [CATransaction setDisableActions:YES];
   for (int k = 0; k < IOSTOUCH_ITEM_COUNT; k++) {
-    const int i = BTN_PDA + k;
-    const int bOn = (_hud.ulItemsOn & (1u << k)) != 0;
-    int bPicture = 1;
-    if (aItemPics[k]) {
-      CALayer *pic = aItemPics[k];
-      if (ulNew & (1u << k)) {
-        const IOSTouchItemIcon *pi = &_aItemIcons[k];
-        pic.contents = pi->bHave ? CFBridgingRelease(IOSTouch_MakeIconImage(pi->aub, pi->w, pi->h)) : nil;
+    const int bOn = k != 0 && (_hud.ulItemsOn & (1u << k)) != 0;
+    aItemOff[k].hidden = bOn;
+    if (aItemOn[k]) aItemOn[k].hidden = !bOn;
+    CALayer *box = aItemBox[k];
+    if (bOn) {
+      static const int aiGlow[IOSTOUCH_ITEM_COUNT][3] = {
+        { 255, 255, 255 }, { 255, 217, 106 }, { 90, 255, 120 }, { 127, 230, 255 }, { 255, 207, 122 } };
+      box.shadowColor = IOSTouch_RGBA(aiGlow[k][0], aiGlow[k][1], aiGlow[k][2], 1.0).CGColor;
+      box.shadowRadius = 4.0;
+      box.shadowOpacity = 0.95f;
+    }
+    else {
+      box.shadowColor = [UIColor blackColor].CGColor;
+      box.shadowRadius = 1.5;
+      box.shadowOpacity = 0.6f;
+    }
+    if (aItemBattery[k]) {
+      const int bRing = bOn && fBattery >= 0.0f;
+      aItemTrack[k].hidden = aItemBattery[k].hidden = !bRing;
+      if (bRing) {
+        aItemBattery[k].strokeEnd = fBattery;
+        aItemBattery[k].strokeColor = (fBattery > 0.5f ? IOSTouch_RGBA(123, 227, 138, 1.0)
+                                       : fBattery >= 0.2f ? IOSTouch_RGBA(255, 210, 90, 1.0)
+                                                          : IOSTouch_RGBA(255, 90, 74, 1.0)).CGColor;
       }
-      bPicture = pic.contents != nil;
-      pic.hidden = !bPicture;
-      pic.opacity = bOn ? 1.0f : 0.78f;
-      pic.shadowOpacity = bOn ? 0.95f : 0.0f;
     }
-    else if (aItemGlass[k]) {
-      CAShapeLayer *g = aItemGlass[k];
-      UIColor *c;
-      if (bOn && k == 1) c = [UIColor colorWithRed:1.0 green:0.86 blue:0.4 alpha:1.0];       // the lamp lit
-      else if (bOn && k == 2) c = [UIColor colorWithRed:0.35 green:1.0 blue:0.45 alpha:0.95]; // the goggles on
-      else c = [UIColor colorWithWhite:1.0 alpha:(k == 0 ? 0.35 : 0.18)];
-      g.fillColor = c.CGColor;
-      g.shadowColor = c.CGColor;
-      g.shadowOpacity = (bOn && k != 0) ? 1.0f : 0.0f;
-      if (k == 1) lampBeam.hidden = !bOn;
-    }
-    NSString *strWant = bPicture ? @"" : [NSString stringWithUTF8String:_aButtons[i].label];
-    if (![aButtonViews[i].text isEqualToString:strWant]) aButtonViews[i].text = strWant;
   }
   [CATransaction commit];
 }
@@ -6060,7 +6117,9 @@ static void IOSTouch_ItemDrawingPaths(int k, CGFloat s, UIBezierPath **ppLines, 
 
   // (Dark Forces) an item got, or turned on or off (by its button, a key,
   // or the game itself: the goggles' battery run down)
-  if (_hud.ulItems != ulItemsShown || _hud.ulItemsOn != ulItemsOnShown || _ulItemIconsNew) {
+  const int iBatteryNow = (_hud.fBattery < 0.0f) ? -1 : (int)(_hud.fBattery * 200.0f + 0.5f);
+  if (_hud.ulItems != ulItemsShown || _hud.ulItemsOn != ulItemsOnShown
+      || (iBatteryNow != iBatteryShown && (_hud.ulItemsOn & IOSTOUCH_ITEM_BATTERY))) {
     if (_hud.ulItems != _ulLayoutItems) {
       _ulLayoutItems = _hud.ulItems;
       [self setNeedsLayout]; // (packed along the row: one found takes its place)

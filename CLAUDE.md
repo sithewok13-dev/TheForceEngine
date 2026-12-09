@@ -20,13 +20,23 @@ They own both the original Dark Forces and Nightdive's Dark Forces Remaster
   row NEXT WPN, MAP, then smaller item buttons PDA, LAMP, IR, MASK, CLEATS,
   each shown once the player has the item (the PDA and headlamp always),
   packed with no gaps, a tap pressing the game's own key for it, lit while
-  the game has it on; hidden in AUTOPLAY. They are pictures: MASK and CLEATS
-  the game's own pickups (`IMASK.FME`, `ICLEATS.FME`, read from the player's
-  data at run time like the wheel's icons: `IOSTouch_WantedItemIcons`), PDA,
-  LAMP and IR drawn in Core Graphics; on, LAMP shows a warm beam and glow, IR
-  green lenses, MASK and CLEATS brighter with a glow and a lit rim. Those that
+  the game has it on; hidden in AUTOPLAY. They have no ring or back,
+  only a drawing (Core Graphics, from the owner's chosen mockup: 82% white
+  strokes, a soft dark shadow): PDA a handheld with a green screen, LAMP a
+  lamp with its band, IR goggles, MASK a face with eyepieces and a filter,
+  CLEATS a boot with spikes. On: LAMP a warm beam, yellow lens and glow; IR
+  green lenses with a halo; MASK cyan eyepieces, breath puffs, cyan glow;
+  CLEATS a faint blue boot, light-blue spikes, a soft glow (PDA has no on).
+  LAMP, IR and MASK, while on, show the shared battery
+  (`IOSTouchHud.fBattery`) in a ring from the top, clockwise: green above
+  50%, yellow 20-50%, red below. Those that
   would leave CAMERA and CHEAT no room in the row go to a short row under it,
   from the left: MASK and CLEATS on an SE, from IR on with Display Zoom) and weapon wheel;
+  the game's message line ("ICE CLEATS ON") is moved under the top-left
+  row (or the items' short row), its left at NEXT WPN's, and scaled down
+  only if it would pass the right safe edge (`IOSTouch_GetMessagePlace` ->
+  `iosGame_messagePlace` -> `displayHudMessageIOS` in `hud.cpp`, both the
+  software and GPU HUDs); the rest of the HUD stays where it was;
   `TFE_DarkForces/iosGame.cpp` is the game side (mode, weapons, holding the
   game still, actions after the input mapping, look and tilt aiming into the
   mouse motion, HUD offsets from the overlay's HUD frame, the sithewok cheat

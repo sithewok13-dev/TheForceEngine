@@ -217,15 +217,6 @@ namespace TFE_DarkForces
 	static const f32 c_fullWalkForward = 32.0f * 3.67f / 256.0f;	// (0.46)
 	static const f32 c_fullWalkStrafe  = 32.0f * 3.67f / 192.0f;	// (0.61)
 
-	// The item buttons' pictures that are the game's own pickups (the
-	// overlay draws the rest): the gas mask and the ice cleats
-	static const char* itemIconName(unsigned int item)
-	{
-		if (item == IOSTOUCH_ITEM_MASK)   { return "IMASK.FME"; }
-		if (item == IOSTOUCH_ITEM_CLEATS) { return "ICLEATS.FME"; }
-		return nullptr;
-	}
-
 	// (RGBA, not premultiplied, top row first; 0 x 0 if there is none)
 	static void makeIcon(const char* name, u8* rgba, s32* outW, s32* outH)
 	{
@@ -298,6 +289,19 @@ namespace TFE_DarkForces
 		e->enableHdSprites = on;
 		e->enableHdHud = on;
 		TFE_Settings::writeToDisk();
+	}
+
+	// The game's message line's place (iosGame_messagePlace), in its pixels
+	static bool s_msgValid = false;
+	static s32 s_msgX = 0, s_msgY = 0, s_msgRight = 0;
+
+	bool iosGame_messagePlace(s32* x, s32* y, s32* right)
+	{
+		if (!s_msgValid) { return false; }
+		*x = s_msgX;
+		*y = s_msgY;
+		*right = s_msgRight;
+		return true;
 	}
 
 	void iosGame_hdByDefault()
@@ -440,17 +444,6 @@ namespace TFE_DarkForces
 			makeIcon((i >= 1 && i <= WPN_COUNT) ? c_weaponIcon[i - 1] : nullptr, icon, &w, &h);
 			IOSTouch_SetWeaponIcon(i, (w && h) ? icon : nullptr, w, h);
 		}
-		// ...and the item buttons' (where there's none, the button keeps its name)
-		const unsigned int wantedItems = playerThere() ? IOSTouch_WantedItemIcons(SDL_GetTicks() / 1000.0) : 0;
-		for (s32 k = 0; k < 5; k++)
-		{
-			const unsigned int item = 1u << k;
-			if (!(wantedItems & item)) { continue; }
-			static u8 icon[64 * 64 * 4];
-			s32 w, h;
-			makeIcon(itemIconName(item), icon, &w, &h);
-			IOSTouch_SetItemIcon(item, (w && h) ? icon : nullptr, w, h);
-		}
 
 		IOSTouchHud hud;
 		memset(&hud, 0, sizeof(hud));
@@ -470,6 +463,13 @@ namespace TFE_DarkForces
 				| (p.itemMask ? IOSTOUCH_ITEM_MASK : 0u) | (p.itemCleats ? IOSTOUCH_ITEM_CLEATS : 0u);
 			hud.ulItemsOn = (s_headlampActive ? IOSTOUCH_ITEM_HEADLAMP : 0u) | (s_nightVisionActive ? IOSTOUCH_ITEM_GOGGLES : 0u)
 				| (s_wearingGasmask ? IOSTOUCH_ITEM_MASK : 0u) | (s_wearingCleats ? IOSTOUCH_ITEM_CLEATS : 0u);
+			// the shared battery left (the lamp, the goggles and the mask use it;
+			// at none the game turns them off)
+			hud.fBattery = (s_batteryPowerMax > 0) ? clamp(fixed16ToFloat(s_batteryPower) / fixed16ToFloat(s_batteryPowerMax), 0.0f, 1.0f) : -1.0f;
+		}
+		else
+		{
+			hud.fBattery = -1.0f;
 		}
 
 		SDL_Window* window = SDL_GetKeyboardFocus();
@@ -493,6 +493,13 @@ namespace TFE_DarkForces
 			hudSettings->pixelOffset[1] = (s32)lroundf(frame[0] * (f32)w);
 			hudSettings->pixelOffset[0] = (s32)lroundf((1.0f - frame[2]) * (f32)w);
 			hudSettings->pixelOffset[2] = -(s32)lroundf((1.0f - frame[3]) * (f32)h);
+			// ...and the message line's place, under the top-left buttons
+			float place[3];
+			IOSTouch_GetMessagePlace(place);
+			s_msgValid = place[2] > place[0] && w > 0 && h > 0;
+			s_msgX = (s32)lroundf(place[0] * (f32)w);
+			s_msgY = (s32)lroundf(place[1] * (f32)h);
+			s_msgRight = (s32)lroundf(place[2] * (f32)w);
 		}
 
 		setHold(mode == IOSTOUCH_GAMEPLAY && IOSTouch_HoldsGame());
