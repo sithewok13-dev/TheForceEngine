@@ -61,6 +61,17 @@
       "versions": [
         {
           "version": "1.0",
+          "buildVersion": "39",
+          "marketingVersion": "build 39",
+          "date": "2026-12-20T03:35:38Z",
+          "localizedDescription": "Build 39 · 2026-12-20: the newest build, rebuilt on every change.\n\nFull guide: https://github.com/sithewok13-dev/TheForceEngine/blob/ios/docs/ios/README.md",
+          "downloadURL": "https://github.com/sithewok13-dev/TheForceEngine/releases/download/ios-latest/DarkForces-iOS-unsigned.ipa",
+          "size": 17452694,
+          "sha256": "8fbb226caff2e36bca113bfe6d93a14797238aaac7ef6b425b7e7535286a58ff",
+          "minOSVersion": "18.0"
+        },
+        {
+          "version": "1.0",
           "buildVersion": "38",
           "marketingVersion": "ios-v0.1",
           "date": "2026-12-09T04:26:49Z",
@@ -72,10 +83,10 @@
         }
       ],
       "version": "1.0",
-      "versionDate": "2026-12-09T04:26:49Z",
-      "versionDescription": "The first numbered release. Everything here is new:\n- The whole of Dark Forces on your phone\n- Both editions\n- The Remaster's HD graphics\n- Touch controls made for Dark Forces\n- Buttons for your items\n- A weapon wheel\n- Quick save and quick load\n- 60 or 120 frames a second\n\nFull notes: https://github.com/sithewok13-dev/TheForceEngine/releases/tag/ios-v0.1",
-      "downloadURL": "https://github.com/sithewok13-dev/TheForceEngine/releases/download/ios-v0.1/DarkForces-iOS-unsigned.ipa",
-      "size": 17452696,
+      "versionDate": "2026-12-20T03:35:38Z",
+      "versionDescription": "Build 39 · 2026-12-20: the newest build, rebuilt on every change.\n\nFull guide: https://github.com/sithewok13-dev/TheForceEngine/blob/ios/docs/ios/README.md",
+      "downloadURL": "https://github.com/sithewok13-dev/TheForceEngine/releases/download/ios-latest/DarkForces-iOS-unsigned.ipa",
+      "size": 17452694,
       "appPermissions": {
         "entitlements": [],
         "privacy": {
