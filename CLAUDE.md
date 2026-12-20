@@ -119,7 +119,9 @@ They own both the original Dark Forces and Nightdive's Dark Forces Remaster
 - **CI:** `.github/workflows/ios.yml` (macOS): ANGLE built once and cached
   (`ANGLE_REV`, same revision as the DOOM 3 and Jedi Knight ports), deps cached,
   artifacts `DarkForces-iOS-unsigned.ipa` and `build-log`, and the .ipa on the
-  `ios-latest` prerelease; fails if game data is in the app. Upstream's
+  `ios-latest` release, marked Latest and put at the top of the
+  AltStore/SideStore source (every build goes to everyone, the owner's
+  call, Dec 2026); fails if game data is in the app. Upstream's
   `ubuntu-gcc.yml` only runs on `master`. Numbered releases: a manual run on
   `ios` with `release=ios-vX.Y` (as Sam's: the notes need the exact line
   `### What's in <tag>`, the tag is made at the built commit, only
@@ -157,9 +159,12 @@ They own both the original Dark Forces and Nightdive's Dark Forces Remaster
     those, no AI model names in commits, code or docs.
   - No PRs unless asked. Never stash, reset or check out over a working tree that
     another job may be editing. Push with `git push -u origin ios`.
-- **Releases:** no versioned release yet; each push to `ios` updates the
-  public `ios-latest` prerelease (the owner's go). Before any other public
-  release or public text, build a preview and wait for the owner's explicit go.
+- **Releases:** each push to `ios` updates the public `ios-latest` release,
+  the repository's Latest release and the top of the AltStore/SideStore
+  source: every build goes to everyone (the owner's call, Dec 2026).
+  Numbered releases are optional (one is Latest until the next push). Before
+  a numbered release or other public text (README, website wording, release
+  notes), build a preview and wait for the owner's explicit go.
 - **Touch controls standard** (shared with the owner's other ports; keep it the
   same in stage 2):
   - Move stick where the left thumb lands; drag elsewhere to look.
@@ -175,7 +180,7 @@ They own both the original Dark Forces and Nightdive's Dark Forces Remaster
     Under the open tray, centred, the build stamp in small dim text, not a
     button ("build 80 · Nov 9": SWBuildNumber, CI's run number, and
     SWBuildDate, UTC, from Info.plist; "build dev" without them). Each push
-    to ios publishes the public `ios-latest` prerelease, whose text starts
+    to ios publishes the public `ios-latest` release (Latest), whose text starts
     "Build 80 · 2026-11-09" (the owner's builds page reads it).
   - FPS (tray): tap = show/hide the FPS readout; held 0.45 s (ring) = 60 <->
     120 ("FPS\n60", default 60) with a toast and a haptic. Remembered. A
