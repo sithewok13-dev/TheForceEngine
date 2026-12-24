@@ -167,9 +167,9 @@ Hold MENU for half a second: a row of small buttons opens under it. Each remembe
 7. **Updating:** install the new version over the old one with the same tool and Apple ID, and your game files and saves stay.
 8. **Saves** are in the `TheForceEngine` folder next to your game folder. Copy that folder somewhere safe before you delete or reinstall the app: deleting the app deletes its files.
 
-Found a bug? Please report it here, not to the upstream The Force Engine project, and say you're on **ios-v0.1** (the app shows its build number under MENU's tray): https://github.com/sithewok13-dev/TheForceEngine/issues
+Found a bug? Please report it here, not to the upstream The Force Engine project, and say which build you're on (the app shows its build number under MENU's tray): https://github.com/sithewok13-dev/TheForceEngine/issues
 
-**Download:** `DarkForces-iOS-unsigned.ipa`, under *Assets* below. The *iOS latest build* prerelease, also on the Releases page, is rebuilt automatically after every code change, before anyone has tried it: use this release.
+**Download:** `DarkForces-iOS-unsigned.ipa`, under *Assets* below. The *iOS latest build*, also on the Releases page, is rebuilt automatically after every code change, so it has the newest fixes.
 
 ---
 

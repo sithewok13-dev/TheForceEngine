@@ -20,7 +20,7 @@ You need an iPhone or iPad with iOS 18 or newer. The app isn't on the App Store,
 
 Then open the app once (it says *Game files needed*: that's expected), and copy your game folder into *Files > On My iPhone > Dark Forces*. The game starts by itself once it finds `DARK.GOB`. [Which folder to copy](https://github.com/sithewok13-dev/TheForceEngine/blob/ios/docs/ios/RELEASE_NOTES.md#install)
 
-AltStore here means AltStore Classic; AltStore PAL can't install it. Until the first numbered release is out, the releases page and the source offer the newest test build, which may not have been tried yet.
+AltStore here means AltStore Classic; AltStore PAL can't install it. The releases page and the source offer the newest build, rebuilt after every change.
 
 ## Cool features
 

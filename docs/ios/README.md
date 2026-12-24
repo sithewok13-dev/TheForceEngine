@@ -14,7 +14,7 @@ of Dark Forces: the **Dark Forces Remaster** (Steam or GOG) or the **original**
 The app comes as an unsigned `.ipa` file. Download the newest
 `DarkForces-iOS-unsigned.ipa` from the
 [iOS latest build](https://github.com/sithewok13-dev/TheForceEngine/releases/tag/ios-latest),
-a test build, rebuilt on every change. The first line of its description,
+rebuilt on every change. The first line of its description,
 such as *Build 80 · 2026-11-09*, matches the small text under the open MENU
 tray in the app (*build 80 · Nov 9*), so you can tell whether yours is the
 newest.
