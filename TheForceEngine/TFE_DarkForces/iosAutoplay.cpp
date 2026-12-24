@@ -52,6 +52,7 @@
 #include <TFE_Jedi/InfSystem/infTypesInternal.h>
 #include <TFE_Input/inputMapping.h>
 #include <TFE_Game/saveSystem.h>
+#include <TFE_System/system.h>
 #include <TFE_Game/reticle.h>
 #include <SDL.h>
 #include <math.h>
@@ -790,8 +791,15 @@ namespace TFE_DarkForces
 		makeRotation();
 		s_rand = SDL_GetTicks() * 2654435761u + 1u;
 
-		// the game as it is, to come back to
+		// the game as it is, to come back to; without it the show doesn't
+		// start (its exit would leave the player in a random level)
 		s_saved = TFE_SaveSystem::saveGame(c_saveFile, "Before AUTOPLAY");
+		if (!s_saved)
+		{
+			TFE_System::logWrite(LOG_WARNING, "iOS", "AUTOPLAY: the save \"Before AUTOPLAY\" (%s) failed; not started.", c_saveFile);
+			IOSTouch_ShowMessage("AUTOPLAY: your game couldn't be saved, so it didn't start", 3.5);
+			return;
+		}
 		s_agentLevel = agent_getLevelIndex();
 		s_agentSelected = s_agentData[s_agentId].selectedMission;
 

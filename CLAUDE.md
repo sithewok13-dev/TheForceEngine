@@ -63,7 +63,8 @@ They own both the original Dark Forces and Nightdive's Dark Forces Remaster
   new fight · Hold: exit"; LEVELS' PICK ONE reuses the cheat's list of
   levels) is a self-playing show for screen recordings:
   `TFE_DarkForces/iosAutoplay.cpp`. START saves the game ("Before
-  AUTOPLAY", `autoplay.tfe`), loads a level (shuffled, or the one picked)
+  AUTOPLAY", `autoplay.tfe`; if that fails it doesn't start, with a message
+  on the overlay's line), loads a level (shuffled, or the one picked)
   straight in at its own difficulty (no briefing, cutscene or agent progress
   saved: hooks in `darkForcesMain.cpp` and `mission.cpp`) and plays a fight:
   one of the level's top few groups (by size and light) at random, Kyle
