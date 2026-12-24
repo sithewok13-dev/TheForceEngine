@@ -323,6 +323,7 @@ jobs:
       # The public build, marked Latest: pushes to ios only (and ordinary
       # manual runs of ios); a release run leaves ios-latest alone
       - name: Publish to "ios-latest" release
+        id: latest
         if: github.ref == 'refs/heads/ios' && env.RELEASE_TAG == ''
         uses: softprops/action-gh-release@v2
         with:
@@ -336,6 +337,45 @@ jobs:
             The newest build of Dark Forces for iOS, rebuilt on every push. Game files are not included. Full guide: ${{ github.server_url }}/${{ github.repository }}/blob/ios/docs/ios/README.md
           files: DarkForces-iOS-unsigned.ipa
           fail_on_unmatched_files: true
+
+      # The release above doesn't move a tag that is already there
+      # (target_commitish only counts when it creates one), so ios-latest
+      # stayed on the commit of its first build and the release's "Source
+      # code" zips were that old code. Moved here to the commit just built
+      # (the tag only: no push event, no run), then read back to check.
+      # GitHub may refuse this with GITHUB_TOKEN when the workflow files
+      # differ between the tag's old commit and this one (that token never
+      # has the "workflows" permission): if so, the warning and the run's
+      # summary say so with GitHub's answer. always(): a newer push
+      # cancelling the run once the .ipa is out doesn't stop it.
+      # continue-on-error: the release is out either way.
+      - name: Move the ios-latest tag to this commit
+        if: always() && env.RELEASE_TAG == '' && steps.latest.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          failed() {
+            echo "::warning::The ios-latest tag was not moved to ${GITHUB_SHA}: its Source code zips are older code (the .ipa is current). GitHub said: ${ANSWER:-nothing}"
+            {
+              echo "### The ios-latest tag was not moved"
+              echo
+              echo "The .ipa on ios-latest is this build's, but the tag (and so the release's Source code zips) is still on an older commit. GitHub said: ${ANSWER:-nothing}"
+            } >> "$GITHUB_STEP_SUMMARY"
+          }
+          trap failed ERR
+          ANSWER=""
+          if ! ANSWER=$(gh api --method PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/ios-latest" \
+              -f sha="$GITHUB_SHA" -F force=true --jq '.object.sha' 2>&1); then
+            false # the warning above, with GitHub's answer
+          fi
+          NOW=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/ios-latest" --jq '.object.sha')
+          if [ "$NOW" != "$GITHUB_SHA" ]; then
+            ANSWER="the tag reads ${NOW} after the update"
+            false
+          fi
+          echo "ios-latest is now on ${NOW}"
 
       # The same runs: the AltStore / SideStore source gets this build at the
       # top, downloading from ios-latest (version and build number: the run's,
