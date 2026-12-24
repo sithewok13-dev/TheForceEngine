@@ -61,13 +61,13 @@
       "versions": [
         {
           "version": "1.0",
-          "buildVersion": "39",
-          "marketingVersion": "build 39",
-          "date": "2026-12-20T03:35:38Z",
-          "localizedDescription": "Build 39 · 2026-12-20: the newest build, rebuilt on every change.\n\nFull guide: https://github.com/sithewok13-dev/TheForceEngine/blob/ios/docs/ios/README.md",
+          "buildVersion": "40",
+          "marketingVersion": "build 40",
+          "date": "2026-12-24T17:51:52Z",
+          "localizedDescription": "Build 40 · 2026-12-24: the newest build, rebuilt on every change.\n\nFull guide: https://github.com/sithewok13-dev/TheForceEngine/blob/ios/docs/ios/README.md",
           "downloadURL": "https://github.com/sithewok13-dev/TheForceEngine/releases/download/ios-latest/DarkForces-iOS-unsigned.ipa",
-          "size": 17452694,
-          "sha256": "8fbb226caff2e36bca113bfe6d93a14797238aaac7ef6b425b7e7535286a58ff",
+          "size": 21313308,
+          "sha256": "909d6898dd10454edfa7f62502958e57d2e676e5f2f9bc4fa2aed7a569ad8780",
           "minOSVersion": "18.0"
         },
         {
@@ -83,10 +83,10 @@
         }
       ],
       "version": "1.0",
-      "versionDate": "2026-12-20T03:35:38Z",
-      "versionDescription": "Build 39 · 2026-12-20: the newest build, rebuilt on every change.\n\nFull guide: https://github.com/sithewok13-dev/TheForceEngine/blob/ios/docs/ios/README.md",
+      "versionDate": "2026-12-24T17:51:52Z",
+      "versionDescription": "Build 40 · 2026-12-24: the newest build, rebuilt on every change.\n\nFull guide: https://github.com/sithewok13-dev/TheForceEngine/blob/ios/docs/ios/README.md",
       "downloadURL": "https://github.com/sithewok13-dev/TheForceEngine/releases/download/ios-latest/DarkForces-iOS-unsigned.ipa",
-      "size": 17452694,
+      "size": 21313308,
       "appPermissions": {
         "entitlements": [],
         "privacy": {
