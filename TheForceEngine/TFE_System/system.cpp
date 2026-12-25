@@ -27,6 +27,12 @@
 #include <sys/wait.h>
 #endif
 
+#ifdef TFE_IOS
+// Added (iOS): waits on the main thread run its run loop (TFE_System::sleep)
+#include <CoreFoundation/CoreFoundation.h>
+#include <pthread.h>
+#endif
+
 namespace TFE_System
 {
 	f64 c_gameTimeScale = 1.02;	// Adjust game time to match DosBox.
@@ -308,6 +314,21 @@ namespace TFE_System
 
 	void sleep(u32 sleepDeltaMS)
 	{
+	#ifdef TFE_IOS
+		// Added (iOS): on the main thread (the frame limiter's wait, every
+		// frame) the wait runs the main run loop instead of sleeping: asleep,
+		// UIKit never sees the main thread idle and holds touches back, for
+		// seconds at times, then lets them all through at once. The run loop
+		// hands them over (and returns early once it has handled one; the
+		// frame limiter checks the time again).
+		if (pthread_main_np() && sleepDeltaMS > 0)
+		{
+			if (CFRunLoopRunInMode(kCFRunLoopDefaultMode, f64(sleepDeltaMS) * 0.001, true) != kCFRunLoopRunFinished)
+			{
+				return;
+			}
+		}
+	#endif
 		SDL_Delay(sleepDeltaMS);
 	}
 

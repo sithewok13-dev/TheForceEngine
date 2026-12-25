@@ -102,6 +102,10 @@ They own both the original Dark Forces and Nightdive's Dark Forces Remaster
     in the game's memory even when loaded mid-mission (`rtexture.cpp`): in the
     level's they went stale at the next level change and the GPU renderer's
     packing crashed on them.
+  - Any wait on the main thread must run the main run loop
+    (`CFRunLoopRunInMode`), never sleep: asleep, UIKit holds touches back for
+    seconds. TFE's frame limiter waits through `TFE_System::sleep`, which on
+    iOS does that (`system.cpp`).
   - Engine changes are `#ifdef TFE_IOS` (app, paths, defaults, touch menus) or
     `#ifdef TFE_GLES` (OpenGL ES 3.0 path in `TFE_RenderBackend/Win32OpenGL`:
     shims at the end of `gl.h`, glad loads all entry points, shader header in
